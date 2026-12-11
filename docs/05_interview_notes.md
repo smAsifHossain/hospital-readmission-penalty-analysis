@@ -100,6 +100,12 @@ the numbers; `powerbi/measures.dax` has every measure; `powerbi/page_spec.md` la
 - *What-if in DAX.* A numeric parameter (cut %) and a disconnected condition slicer feed a measure
   that re-runs CMS's formula per hospital with `SUMX` and re-applies the 3% cap, so the page
   matches the SQL scenario exactly. A check table in the guide lists the expected values.
+- *The Power BI project is generated from code.* `scripts/make_pbip.py` writes a PBIP project
+  (TMDL model, PBIR report) from the CSV headers, `measures.dax` and the page spec. Power BI's
+  project format is plain text, so the dashboard lives in git like the SQL: changes show up in a
+  diff and the report can be rebuilt instead of hand-edited. The model reads the CSVs from the
+  repo's public GitHub copy by default, so it opens with one Refresh; a `DataFolder` parameter
+  switches it to local files.
 
 ## Phase 5: telling the story
 

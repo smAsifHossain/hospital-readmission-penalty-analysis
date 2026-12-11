@@ -1,0 +1,141 @@
+table fact_readmission
+	lineageTag: a0977b13-695e-5d94-9f6a-70b11dbf4712
+
+	column ccn
+		dataType: string
+		isHidden
+		lineageTag: de786f92-3f20-5b40-9bea-dc4ea75c3f35
+		summarizeBy: none
+		sourceColumn: ccn
+
+	column condition_code
+		dataType: string
+		isHidden
+		lineageTag: f63f44ed-0a88-564b-a4f0-e75999e70584
+		summarizeBy: none
+		sourceColumn: condition_code
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 5f3917a8-e138-51f2-8075-b5dbfd7f9f94
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column eligible_discharges
+		dataType: int64
+		formatString: 0
+		lineageTag: dcbca524-49d0-59d7-b813-e6934c7d7de8
+		summarizeBy: none
+		sourceColumn: eligible_discharges
+
+	column is_eligible
+		dataType: boolean
+		lineageTag: 0b39e4ff-f73a-5103-84f7-30c3989a6e53
+		summarizeBy: none
+		sourceColumn: is_eligible
+
+	column err
+		dataType: double
+		lineageTag: 48f0bed2-97de-59bc-9e1e-d99d34552fe8
+		summarizeBy: sum
+		sourceColumn: err
+
+	column peer_median_err
+		dataType: double
+		lineageTag: f7f38b14-2b2d-5ede-ba2f-8936362db5a3
+		summarizeBy: sum
+		sourceColumn: peer_median_err
+
+	column err_gap_vs_peers
+		dataType: double
+		lineageTag: fd7f6622-b582-5836-9d7a-45b3f2876433
+		summarizeBy: sum
+		sourceColumn: err_gap_vs_peers
+
+	column is_penalized
+		dataType: boolean
+		lineageTag: 15328109-be38-5f4c-86f1-db2fbc88f54e
+		summarizeBy: none
+		sourceColumn: is_penalized
+
+	column drg_payment_ratio
+		dataType: double
+		lineageTag: f4ee0277-3dee-58f7-8443-c24bed9c789a
+		summarizeBy: sum
+		sourceColumn: drg_payment_ratio
+
+	column penalty_rate_uncapped
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 2b8c97db-6768-5260-870f-4b41ac39bd12
+		summarizeBy: sum
+		sourceColumn: penalty_rate_uncapped
+
+	column penalty_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: a328481f-a779-5372-b16a-6788a461cbe6
+		summarizeBy: sum
+		sourceColumn: penalty_rate
+
+	column share_of_hospital_penalty
+		dataType: double
+		formatString: 0.00%
+		lineageTag: c3540950-61b1-571b-8293-026bf743fcfb
+		summarizeBy: sum
+		sourceColumn: share_of_hospital_penalty
+
+	column est_penalty_usd
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 3ae8a51e-aa46-5a2c-a7ae-6c32be91c467
+		summarizeBy: sum
+		sourceColumn: est_penalty_usd
+
+	column pdc_discharges
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a64917b-7cca-59dc-85cb-17567ee797f0
+		summarizeBy: none
+		sourceColumn: pdc_discharges
+
+	column pdc_readmissions
+		dataType: int64
+		formatString: 0
+		lineageTag: 1df3e72f-9fb5-5aba-a959-f551b695eb9a
+		summarizeBy: none
+		sourceColumn: pdc_readmissions
+
+	column predicted_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: cc67d8ce-cbae-5254-8b0d-54d3aba2e09c
+		summarizeBy: sum
+		sourceColumn: predicted_rate
+
+	column expected_rate
+		dataType: double
+		formatString: 0.00%
+		lineageTag: a240aebc-4bb7-5955-9bfb-c577a53ded09
+		summarizeBy: sum
+		sourceColumn: expected_rate
+
+	column excess_readmissions
+		dataType: double
+		lineageTag: 1153d99d-2d9f-550e-804d-a1a05f856f12
+		summarizeBy: sum
+		sourceColumn: excess_readmissions
+
+	partition fact_readmission = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(GetFile("fact_readmission.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"ccn", "condition_code", "fiscal_year", "eligible_discharges", "is_eligible", "err", "peer_median_err", "err_gap_vs_peers", "is_penalized", "drg_payment_ratio", "penalty_rate_uncapped", "penalty_rate", "share_of_hospital_penalty", "est_penalty_usd", "pdc_discharges", "pdc_readmissions", "predicted_rate", "expected_rate", "excess_readmissions"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"ccn", type text}, {"condition_code", type text}, {"fiscal_year", Int64.Type}, {"eligible_discharges", Int64.Type}, {"is_eligible", type logical}, {"err", type number}, {"peer_median_err", type number}, {"err_gap_vs_peers", type number}, {"is_penalized", type logical}, {"drg_payment_ratio", type number}, {"penalty_rate_uncapped", type number}, {"penalty_rate", type number}, {"share_of_hospital_penalty", type number}, {"est_penalty_usd", type number}, {"pdc_discharges", Int64.Type}, {"pdc_readmissions", Int64.Type}, {"predicted_rate", type number}, {"expected_rate", type number}, {"excess_readmissions", type number}}, "en-US")
+				in
+				    Typed
+

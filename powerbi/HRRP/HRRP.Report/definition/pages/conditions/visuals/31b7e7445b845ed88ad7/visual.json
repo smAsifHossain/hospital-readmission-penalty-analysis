@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "31b7e7445b845ed88ad7",
+  "position": {
+    "x": 20,
+    "y": 52,
+    "z": 1000,
+    "width": 900,
+    "height": 28,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Where exactly do we fall short of similar hospitals?",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#6B7B86"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "HRRP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e0e45631-5c27-5bfd-8137-a848fe599efe"
+  }
+}

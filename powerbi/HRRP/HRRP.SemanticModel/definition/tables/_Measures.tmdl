@@ -1,0 +1,240 @@
+table _Measures
+	lineageTag: 0a079169-f8c6-53b4-a2b1-92505506af09
+
+	measure Hospitals =
+			DISTINCTCOUNT ( fact_penalty[ccn] )
+		formatString: #,0
+		lineageTag: 371f74cb-5c90-5dcc-86ba-007ee6102947
+
+	measure 'Hospitals Penalized' =
+			CALCULATE ( [Hospitals], fact_penalty[is_penalized] = TRUE () )
+		formatString: #,0
+		lineageTag: 22c2d1bf-21b8-5219-a4fe-341b26cb4794
+
+	measure '% Hospitals Penalized' =
+			DIVIDE ( [Hospitals Penalized], [Hospitals] )
+		formatString: 0.0%
+		lineageTag: 85ccc380-2c14-5ff0-8b22-14ba6637ca10
+
+	measure 'Avg Payment Cut %' =
+			AVERAGE ( fact_penalty[payment_reduction_rate] )
+		formatString: 0.00%
+		lineageTag: f7ca8c32-5169-53cb-a4c5-78f0f3961caa
+
+	measure 'Median Payment Cut %' =
+			MEDIAN ( fact_penalty[payment_reduction_rate] )
+		formatString: 0.00%
+		lineageTag: 1f1c6842-a367-5159-93f0-f427e008dcc1
+
+	measure 'Est Penalty $' =
+			SUM ( fact_penalty[est_penalty_usd] )
+		formatString: \$#,0
+		lineageTag: 386c7df3-97f4-5b56-9810-7b498fffade0
+
+	measure 'Est Penalty Upper $' =
+			SUM ( fact_penalty[est_penalty_upper_usd] )
+		formatString: \$#,0
+		lineageTag: 0eb72552-cdbc-5c27-8eca-a4bc04986cd0
+
+	measure 'Hospitals Without $ Estimate' =
+			CALCULATE ( [Hospitals], ISBLANK ( fact_penalty[est_penalty_usd] ) )
+		formatString: \$#,0
+		lineageTag: 665e2d0b-fa2b-55b5-98b8-fea0c1953c87
+
+	measure 'Hospitals At 3% Cap' =
+			CALCULATE ( [Hospitals], fact_penalty[is_at_cap] = TRUE () )
+		formatString: 0.00%
+		lineageTag: 310d7ab6-2ad9-5f1b-8af3-5e53d60a3cb0
+
+	measure 'Est Penalty $ FY2027' =
+			CALCULATE ( [Est Penalty $], dim_fiscal_year[fiscal_year] = 2027 )
+		formatString: \$#,0
+		lineageTag: c50a3005-18a9-5336-8c11-e6fe384ab8cf
+
+	measure 'Est Penalty $ FY2026' =
+			CALCULATE ( [Est Penalty $], dim_fiscal_year[fiscal_year] = 2026 )
+		formatString: \$#,0
+		lineageTag: bd936a10-c90c-5507-990a-4476473d2d47
+
+	measure 'Est Penalty $ Change' =
+			[Est Penalty $ FY2027] - [Est Penalty $ FY2026]
+		formatString: \$#,0
+		lineageTag: a8ea9404-9b7a-5a77-ac03-7d1a020e4b8a
+
+	measure 'Payment Cut Change (pts)' =
+			CALCULATE ( [Avg Payment Cut %], dim_fiscal_year[fiscal_year] = 2027 )
+			    - CALCULATE ( [Avg Payment Cut %], dim_fiscal_year[fiscal_year] = 2026 )
+		formatString: 0.00%
+		lineageTag: f8c6248b-71ff-5b0e-a673-2fef237d88e4
+
+	measure 'Est Penalty $ by Condition' =
+			SUM ( fact_readmission[est_penalty_usd] )
+		formatString: \$#,0
+		lineageTag: d44eaaf2-7a8d-5ed2-913b-b73503eaac0a
+
+	measure '% of Penalty by Condition' =
+			DIVIDE (
+			    [Est Penalty $ by Condition],
+			    CALCULATE ( [Est Penalty $ by Condition], REMOVEFILTERS ( dim_condition ) )
+			)
+		formatString: 0.0%
+		lineageTag: 46415c8f-e442-55dc-a547-411471ad0e87
+
+	measure 'Eligible Hospital-Conditions' =
+			CALCULATE ( COUNTROWS ( fact_readmission ), fact_readmission[is_eligible] = TRUE () )
+		formatString: #,0
+		lineageTag: f2f2a73f-8c6c-550f-9d93-4b3eb7d958ac
+
+	measure 'Flagged Hospital-Conditions' =
+			CALCULATE ( COUNTROWS ( fact_readmission ), fact_readmission[is_penalized] = TRUE () )
+		formatString: #,0
+		lineageTag: c2eaf4c5-bf45-5097-a731-2dff62992ea4
+
+	measure '% Flagged (of Eligible)' =
+			DIVIDE ( [Flagged Hospital-Conditions], [Eligible Hospital-Conditions] )
+		formatString: 0.0%
+		lineageTag: ee85fb6d-c00b-51d8-b663-8fcc887d3e00
+
+	measure 'Avg ERR Gap vs Peers' =
+			CALCULATE ( AVERAGE ( fact_readmission[err_gap_vs_peers] ), fact_readmission[is_eligible] = TRUE () )
+		formatString: 0.000
+		lineageTag: ac9effa0-63f2-555f-a2aa-71b1fb9c1806
+
+	measure 'Weighted ERR' =
+			CALCULATE (
+			    DIVIDE (
+			        SUMX ( fact_readmission, fact_readmission[err] * fact_readmission[eligible_discharges] ),
+			        SUM ( fact_readmission[eligible_discharges] )
+			    ),
+			    fact_readmission[is_eligible] = TRUE ()
+			)
+		formatString: 0.000
+		lineageTag: a0c8c148-c32b-543f-a7c3-335ca15a2dca
+
+	measure 'Excess Readmissions (FY2026)' =
+			CALCULATE ( SUM ( fact_readmission[excess_readmissions] ), dim_fiscal_year[fiscal_year] = 2026 )
+		formatString: #,0
+		lineageTag: 890c10e1-29ed-5f66-a7e7-def08a6e9f23
+
+	measure 'Avg Payment Cut % - Our System' =
+			CALCULATE ( [Avg Payment Cut %], REMOVEFILTERS ( dim_hospital ), dim_hospital[is_our_system] = TRUE () )
+		formatString: 0.00%
+		lineageTag: 63e6dce7-b1be-5ff3-8210-98e7afccb057
+
+	measure 'Avg Payment Cut % - Chicago Metro' =
+			CALCULATE ( [Avg Payment Cut %], REMOVEFILTERS ( dim_hospital ), dim_hospital[is_chicago_metro] = TRUE () )
+		formatString: 0.00%
+		lineageTag: e6c2b750-0578-50de-8b2b-92600398c61c
+
+	measure 'Avg Payment Cut % - Illinois' =
+			CALCULATE ( [Avg Payment Cut %], REMOVEFILTERS ( dim_hospital ), dim_hospital[is_illinois] = TRUE () )
+		formatString: 0.00%
+		lineageTag: de88dbf0-89f0-5f5d-8175-0628407ce113
+
+	measure 'Avg Payment Cut % - US' =
+			CALCULATE ( [Avg Payment Cut %], REMOVEFILTERS ( dim_hospital ) )
+		formatString: 0.00%
+		lineageTag: e5ea8cca-465a-592f-b4d1-ca07f8692b66
+
+	measure '% Flagged - US' =
+			CALCULATE ( [% Flagged (of Eligible)], REMOVEFILTERS ( dim_hospital ) )
+		formatString: 0.0%
+		lineageTag: a6fc2b97-16f1-5e89-b104-f0eb384e4152
+
+	measure 'Avg Overall Star Rating' =
+			AVERAGE ( dim_hospital[overall_star_rating] )
+		formatString: 0.0
+		lineageTag: 15eb15d2-8c2a-5b2b-864f-96025ab814c9
+
+	measure 'Chicago Rank by Cut' =
+			IF (
+			    HASONEVALUE ( dim_hospital[ccn] ) && SELECTEDVALUE ( dim_hospital[is_chicago_metro] ) = TRUE (),
+			    RANKX (
+			        CALCULATETABLE ( VALUES ( dim_hospital[ccn] ), REMOVEFILTERS ( dim_hospital ),
+			                         dim_hospital[is_chicago_metro] = TRUE () ),
+			        [Avg Payment Cut %],
+			        ,
+			        DESC,
+			        SKIP
+			    )
+			)
+		formatString: #,0
+		lineageTag: c6438230-7059-54ca-bc4b-5cf8abd0d8a7
+
+	measure 'Scenario Penalty $' =
+			VAR CutShare = [Excess Cut % Value]
+			VAR Targeted = VALUES ( 'Scenario Condition'[condition_name] )
+			RETURN
+			    SUMX (
+			        VALUES ( dim_hospital[ccn] ),
+			        VAR BasePay =
+			            CALCULATE ( SUM ( fact_medicare_payments[est_base_operating_payment_usd] ) )
+			        VAR NewUncapped =
+			            CALCULATE (
+			                SUMX (
+			                    fact_readmission,
+			                    fact_readmission[penalty_rate_uncapped]
+			                        * IF (
+			                            RELATED ( dim_condition[condition_name] ) IN Targeted,
+			                            1 - CutShare,
+			                            1
+			                        )
+			                ),
+			                REMOVEFILTERS ( dim_condition ),
+			                REMOVEFILTERS ( dim_fiscal_year ),
+			                fact_readmission[fiscal_year] = 2027
+			            )
+			        RETURN
+			            IF ( NOT ISBLANK ( BasePay ), BasePay * MIN ( 0.03, NewUncapped ) )
+			    )
+		formatString: \$#,0
+		lineageTag: 07b26659-3cc2-5deb-90ae-76a9cea61851
+
+	measure 'Baseline Penalty $ (Formula)' =
+			SUMX (
+			    VALUES ( dim_hospital[ccn] ),
+			    VAR BasePay =
+			        CALCULATE ( SUM ( fact_medicare_payments[est_base_operating_payment_usd] ) )
+			    VAR Uncapped =
+			        CALCULATE (
+			            SUM ( fact_readmission[penalty_rate_uncapped] ),
+			            REMOVEFILTERS ( dim_condition ),
+			            REMOVEFILTERS ( dim_fiscal_year ),
+			            fact_readmission[fiscal_year] = 2027
+			        )
+			    RETURN
+			        IF ( NOT ISBLANK ( BasePay ), BasePay * MIN ( 0.03, Uncapped ) )
+			)
+		formatString: \$#,0
+		lineageTag: 9baf3585-1c36-554c-b32f-651ddf99ca09
+
+	measure 'Scenario $ Recovered per Year' =
+			[Baseline Penalty $ (Formula)] - [Scenario Penalty $]
+		formatString: \$#,0
+		lineageTag: 8e607ff4-cbd0-5d00-8bb5-326d976692a9
+
+	measure 'Scenario % of Penalty Recovered' =
+			DIVIDE ( [Scenario $ Recovered per Year], [Baseline Penalty $ (Formula)] )
+		formatString: 0.0%
+		lineageTag: ca07879e-f826-5a9e-baf0-79e891f21c62
+
+	measure 'Selected Year Label' =
+			SELECTEDVALUE ( dim_fiscal_year[fiscal_year_label], "FY 2026-2027" )
+		lineageTag: ea6f0f2f-33a2-5c24-a9a0-6bd872b43a05
+
+	measure 'Estimate Note' =
+			"Estimated: CMS publishes the cut %, not dollars. Base = 2024 Medicare FFS inpatient payments, "
+			    & "teaching, safety-net and outlier add-ons removed."
+		lineageTag: 166e5b76-2cbf-5319-87f2-06a789d280d7
+
+	column Placeholder
+		dataType: int64
+		isHidden
+		lineageTag: 68d46c7b-9b24-51e5-8431-502accea0f29
+		summarizeBy: none
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Placeholder", 0 )
+

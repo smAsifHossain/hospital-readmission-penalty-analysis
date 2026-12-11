@@ -141,6 +141,10 @@ CALCULATE ( [Avg Payment Cut %], REMOVEFILTERS ( dim_hospital ) )
 % Flagged - US =
 CALCULATE ( [% Flagged (of Eligible)], REMOVEFILTERS ( dim_hospital ) )
 
+// For the star-rating scatter on page 3. Format: 0.0
+Avg Overall Star Rating =
+AVERAGE ( dim_hospital[overall_star_rating] )
+
 // Rank of each hospital's cut within the Chicago metro (1 = largest cut). Use in a table
 // visual with dim_hospital[hospital_name]. Format: Whole number
 Chicago Rank by Cut =

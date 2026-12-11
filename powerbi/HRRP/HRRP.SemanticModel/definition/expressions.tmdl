@@ -1,0 +1,8 @@
+expression DataFolder = "https://raw.githubusercontent.com/smAsifHossain/hospital-readmission-penalty-analysis/main/data/processed/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 6f8bc151-8724-58c2-9bee-a8f6e7bddf76
+
+expression GetFile =
+		(fileName as text) as binary =>
+		    if Text.StartsWith(DataFolder, "http") then Web.Contents(DataFolder & fileName)
+		    else File.Contents(DataFolder & fileName)
+	lineageTag: 533aace3-809d-5a1c-9e03-ce68040b5c9e

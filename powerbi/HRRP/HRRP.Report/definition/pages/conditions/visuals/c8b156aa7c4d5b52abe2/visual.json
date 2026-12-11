@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "c8b156aa7c4d5b52abe2",
+  "position": {
+    "x": 940,
+    "y": 440,
+    "z": 6000,
+    "width": 320,
+    "height": 130,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Excess Readmissions (FY2026)"
+                }
+              },
+              "queryRef": "_Measures.Excess Readmissions (FY2026)",
+              "nativeQueryRef": "Excess Readmissions (FY2026)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Readmissions above expected (FY 2026 period)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

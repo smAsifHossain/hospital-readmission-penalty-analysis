@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "758dfe8282a9547e9c64",
+  "position": {
+    "x": 430,
+    "y": 90,
+    "z": 4000,
+    "width": 195,
+    "height": 100,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Payment Cut % - Illinois"
+                }
+              },
+              "queryRef": "_Measures.Avg Payment Cut % - Illinois",
+              "nativeQueryRef": "Avg Payment Cut % - Illinois"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average cut: Illinois'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

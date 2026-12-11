@@ -6,7 +6,8 @@ Rebuild every output of the project with one command, in order:
   2. run_analysis.py           business-question queries -> outputs/*.csv
   3. export_powerbi.py         star schema -> data/processed/*.csv
   4. make_dashboard_preview.py dashboard preview images -> docs/dashboard_preview/
-  5. execute both notebooks    charts -> outputs/figures/
+  5. make_pbip.py              Power BI project -> powerbi/HRRP/
+  6. execute both notebooks    charts -> outputs/figures/
 
 The slide deck is built separately with Node: node scripts/make_exec_deck.js
 
@@ -37,6 +38,7 @@ def main() -> None:
     run(py, "scripts/run_analysis.py")
     run(py, "scripts/export_powerbi.py")
     run(py, "scripts/make_dashboard_preview.py")
+    run(py, "scripts/make_pbip.py")
     for nb in ("notebooks/01_eda.ipynb", "notebooks/02_drivers_and_scenarios.ipynb"):
         run(py, "-m", "jupyter", "nbconvert", "--to", "notebook", "--execute", "--inplace", nb)
     print("\nAll outputs rebuilt.")

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "aa820e29a8ca5d86b91c",
+  "position": {
+    "x": 20,
+    "y": 675,
+    "z": 9000,
+    "width": 1240,
+    "height": 40,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Dollar figures are estimates: CMS publishes the cut %, not dollars. Base = 2024 Medicare FFS inpatient payments with teaching, safety-net and outlier add-ons removed.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#6B7B86"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+table 'Excess Cut %'
+	lineageTag: ef0ded8e-27c9-5bce-b01b-f8f1801b1455
+
+	measure 'Excess Cut % Value' = SELECTEDVALUE ( 'Excess Cut %'[Excess Cut %], 0.1 )
+		formatString: 0%
+		lineageTag: db514d94-7a8d-5871-9b8c-608d99832c94
+
+	column 'Excess Cut %'
+		dataType: double
+		formatString: 0%
+		lineageTag: afeb15dc-58ca-5c99-8fcd-31608d207fe6
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+	partition 'Excess Cut %' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 0.5, 0.05 )
+

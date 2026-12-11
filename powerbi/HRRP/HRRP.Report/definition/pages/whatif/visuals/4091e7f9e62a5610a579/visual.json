@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "4091e7f9e62a5610a579",
+  "position": {
+    "x": 1031,
+    "y": 90,
+    "z": 7000,
+    "width": 225,
+    "height": 110,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scenario % of Penalty Recovered"
+                }
+              },
+              "queryRef": "_Measures.Scenario % of Penalty Recovered",
+              "nativeQueryRef": "Scenario % of Penalty Recovered"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of penalty recovered'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

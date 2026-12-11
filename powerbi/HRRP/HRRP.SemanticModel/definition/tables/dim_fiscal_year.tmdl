@@ -1,0 +1,33 @@
+table dim_fiscal_year
+	lineageTag: dfc06904-5c61-5a3a-95b4-59a30e4dba31
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9602cf0e-e82c-5d84-88f0-a78d78aa24d9
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column fiscal_year_label
+		dataType: string
+		lineageTag: 92fb31ad-0bcd-5851-b3d3-a9c5d103e25b
+		summarizeBy: none
+		sourceColumn: fiscal_year_label
+
+	column performance_period
+		dataType: string
+		lineageTag: 9f7ff69e-09eb-5755-8ea0-5d852ac20c0b
+		summarizeBy: none
+		sourceColumn: performance_period
+
+	partition dim_fiscal_year = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(GetFile("dim_fiscal_year.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"fiscal_year", "fiscal_year_label", "performance_period"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"fiscal_year", Int64.Type}, {"fiscal_year_label", type text}, {"performance_period", type text}}, "en-US")
+				in
+				    Typed
+

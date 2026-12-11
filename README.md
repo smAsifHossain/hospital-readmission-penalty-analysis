@@ -3,7 +3,8 @@
 > **Note:** The stakeholder in this project (the VP of Quality and the CFO of a Chicago-area health system) is fictional. The hospitals and all data are real and public, from the Centers for Medicare & Medicaid Services (CMS).
 
 **Status:** Complete: data pipeline, 38 data tests, SQL model, analysis notebooks, executive
-deck ([PDF](docs/exec_deck.pdf) · [PowerPoint](docs/exec_deck.pptx)) and Power BI build kit.
+deck ([PDF](docs/exec_deck.pdf) · [PowerPoint](docs/exec_deck.pptx)) and a ready-to-open Power BI
+project ([`powerbi/HRRP/HRRP.pbip`](powerbi/HRRP)).
 Every output rebuilds from the raw CMS files with one command in about 20 seconds.
 
 ## Key findings
@@ -28,8 +29,8 @@ _Preview of dashboard page 1, rendered from the project database. All 4 pages:
 [summary](docs/dashboard_preview/page_1.png) ·
 [condition drill-down](docs/dashboard_preview/page_2.png) ·
 [peer benchmark](docs/dashboard_preview/page_3.png) ·
-[what-if](docs/dashboard_preview/page_4.png). The interactive version is built in Power BI
-Desktop from [`powerbi/`](powerbi/README.md)._
+[what-if](docs/dashboard_preview/page_4.png). The interactive version opens in Power BI
+Desktop from [`powerbi/HRRP/HRRP.pbip`](powerbi/README.md)._
 
 ## Recommendations
 
@@ -84,7 +85,7 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 
 - **SQL (DuckDB):** raw → staging → star schema (2 dimensions, 3 fact tables); `UNPIVOT`, CTEs, joins with unmatched-row checks, window functions (`LAG`, `RANK`), `GROUP BY ROLLUP`; 38 data tests in `sql/04_tests.sql`, including rebuilding CMS's penalty formula for every hospital.
 - **Python (pandas, statsmodels, matplotlib):** exploratory analysis, segmentation, an OLS regression with robust standard errors, scenario model.
-- **Power BI:** 4-page dashboard (executive summary, condition drill-down, peer benchmark, what-if scenarios); build kit with DAX measures and page spec in `powerbi/`.
+- **Power BI:** 4-page dashboard (executive summary, condition drill-down, peer benchmark, what-if scenarios); a Power BI project (PBIP: TMDL model + PBIR report) generated from code, plus a by-hand build guide, DAX measures and page spec in `powerbi/`.
 
 ## Repository structure
 
@@ -107,6 +108,7 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   ├── run_analysis.py          # run sql/03 queries -> outputs/*.csv
 │   ├── export_powerbi.py        # star schema -> data/processed/*.csv
 │   ├── make_dashboard_preview.py# dashboard preview images
+│   ├── make_pbip.py             # Power BI project (model + 4 pages)
 │   ├── make_exec_deck.js        # executive deck from outputs/*.csv (Node)
 │   └── run_all.py               # rebuild everything in one command
 ├── sql/
@@ -120,7 +122,8 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   └── 02_drivers_and_scenarios.ipynb
 ├── outputs/                     # query results (CSV) and figures (PNG)
 ├── powerbi/
-│   ├── README.md                # build guide: load, relationships, checks
+│   ├── HRRP/                    # Power BI project: open HRRP.pbip
+│   ├── README.md                # open the project, or build by hand; checks
 │   ├── measures.dax             # all DAX measures
 │   ├── page_spec.md             # 4 report pages
 │   └── screenshots/
@@ -131,12 +134,12 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 
 1. Clone this repo and install Python packages: `pip install -r requirements.txt`
 2. Rebuild everything: `python scripts/run_all.py`
-   (database + 38 data tests, analysis CSVs, Power BI exports, dashboard previews, notebooks).
+   (database + 38 data tests, analysis CSVs, Power BI exports and project, dashboard previews, notebooks).
    Add `--download` to re-fetch the raw files from CMS first; the small ones are already in
    `data/raw/`, the 173 MB HCAHPS file is not.
 3. Optional, the slide deck: `npm install pptxgenjs jszip && node scripts/make_exec_deck.js`
-4. Build the dashboard in Power BI Desktop with [`powerbi/README.md`](powerbi/README.md); it
-   lists the values each page should show so you can check the DAX.
+4. Open `powerbi/HRRP/HRRP.pbip` in Power BI Desktop and click Refresh (steps and a table of
+   the values each page should show are in [`powerbi/README.md`](powerbi/README.md)).
 
 ## Author
 

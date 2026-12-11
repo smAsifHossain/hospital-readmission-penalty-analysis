@@ -1,0 +1,23 @@
+relationship 55e5d32f-c2fd-584b-90a0-e472f8e7d2c7
+	fromColumn: fact_penalty.ccn
+	toColumn: dim_hospital.ccn
+
+relationship 78d64188-5c6a-58ef-8dac-9a3718e3f0d3
+	fromColumn: fact_readmission.ccn
+	toColumn: dim_hospital.ccn
+
+relationship 7e4a68da-2cd2-5fd2-9da3-9248150617e5
+	fromColumn: fact_medicare_payments.ccn
+	toColumn: dim_hospital.ccn
+
+relationship 84467982-c840-5b3b-9944-c66a31045208
+	fromColumn: fact_readmission.condition_code
+	toColumn: dim_condition.condition_code
+
+relationship 6cea2fd0-acbb-5ff8-b6d0-12f312334d34
+	fromColumn: fact_penalty.fiscal_year
+	toColumn: dim_fiscal_year.fiscal_year
+
+relationship 0858888b-ed00-550d-b724-579b75daa221
+	fromColumn: fact_readmission.fiscal_year
+	toColumn: dim_fiscal_year.fiscal_year

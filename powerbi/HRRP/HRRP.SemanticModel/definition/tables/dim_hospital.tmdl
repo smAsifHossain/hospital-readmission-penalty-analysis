@@ -1,0 +1,145 @@
+table dim_hospital
+	lineageTag: a928b969-65a9-52dc-9c7e-f873563ed087
+
+	column ccn
+		dataType: string
+		lineageTag: 4a6d2aba-136e-511d-b1db-4ce3ca4c8192
+		summarizeBy: none
+		sourceColumn: ccn
+
+	column hospital_name
+		dataType: string
+		lineageTag: 6fd46cbf-c9a6-521e-b7d8-73dd302b018e
+		summarizeBy: none
+		sourceColumn: hospital_name
+
+	column city
+		dataType: string
+		lineageTag: 6611b019-6a9e-5117-96b3-f34d41ad6807
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		lineageTag: d9c3526c-5adf-54fc-bc53-f514ed928151
+		summarizeBy: none
+		sourceColumn: state
+
+	column county
+		dataType: string
+		lineageTag: d3ea91be-0d07-5b56-9b4f-5a12a0d4acbd
+		summarizeBy: none
+		sourceColumn: county
+
+	column hospital_type
+		dataType: string
+		lineageTag: 4518a999-76fc-5c87-a070-5e6a1e4ce33a
+		summarizeBy: none
+		sourceColumn: hospital_type
+
+	column ownership
+		dataType: string
+		lineageTag: d3cbde5c-75db-5c8a-a869-7a1b7337d0a8
+		summarizeBy: none
+		sourceColumn: ownership
+
+	column ownership_group
+		dataType: string
+		lineageTag: fb672ca2-b239-5b2c-bfd1-def40b6447d2
+		summarizeBy: none
+		sourceColumn: ownership_group
+
+	column overall_star_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: de4c8833-b28d-5971-95b1-cafeece2de56
+		summarizeBy: none
+		sourceColumn: overall_star_rating
+
+	column patient_survey_star_rating
+		dataType: int64
+		formatString: 0
+		lineageTag: 3ca90ba7-d856-5340-bb5b-2c1106e80282
+		summarizeBy: none
+		sourceColumn: patient_survey_star_rating
+
+	column beds
+		dataType: int64
+		formatString: 0
+		lineageTag: 38f4e505-a7ee-52a6-8be0-2577ce32c329
+		summarizeBy: none
+		sourceColumn: beds
+
+	column bed_size_band
+		dataType: string
+		lineageTag: a9aac2a1-18c1-5e62-bfd3-572076d846b0
+		summarizeBy: none
+		sourceColumn: bed_size_band
+
+	column teaching_status
+		dataType: string
+		lineageTag: f18f8ce3-c2e8-5bf7-8c6a-efe428d794c7
+		summarizeBy: none
+		sourceColumn: teaching_status
+
+	column urban_rural
+		dataType: string
+		lineageTag: f12a0d12-ee72-574c-9efa-da37f36609f9
+		summarizeBy: none
+		sourceColumn: urban_rural
+
+	column dsh_patient_pct
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 7986df6e-3720-5999-95c0-1b3f2b1b292c
+		summarizeBy: sum
+		sourceColumn: dsh_patient_pct
+
+	column provider_type
+		dataType: string
+		lineageTag: d3cd2529-1912-515f-bc78-2fa91dffe016
+		summarizeBy: none
+		sourceColumn: provider_type
+
+	column base_operating_share
+		dataType: double
+		formatString: 0.00%
+		lineageTag: fbaacc78-7fcd-594c-a4d2-736ce7c3d65b
+		summarizeBy: sum
+		sourceColumn: base_operating_share
+
+	column is_illinois
+		dataType: boolean
+		lineageTag: 69db23a6-fc39-5428-8335-cf2709661d33
+		summarizeBy: none
+		sourceColumn: is_illinois
+
+	column is_chicago_metro
+		dataType: boolean
+		lineageTag: 0268dcc1-9f5f-592b-adb1-f6dac25c9ce0
+		summarizeBy: none
+		sourceColumn: is_chicago_metro
+
+	column is_our_system
+		dataType: boolean
+		lineageTag: 2b69ee64-d119-57a8-bdf7-932a8234f383
+		summarizeBy: none
+		sourceColumn: is_our_system
+
+	column our_system_role
+		dataType: string
+		lineageTag: 52c4deeb-6286-5181-bfae-4a9309fa40d8
+		summarizeBy: none
+		sourceColumn: our_system_role
+
+	partition dim_hospital = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(GetFile("dim_hospital.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"ccn", "hospital_name", "city", "state", "county", "hospital_type", "ownership", "ownership_group", "overall_star_rating", "patient_survey_star_rating", "beds", "bed_size_band", "teaching_status", "urban_rural", "dsh_patient_pct", "provider_type", "base_operating_share", "is_illinois", "is_chicago_metro", "is_our_system", "our_system_role"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"ccn", type text}, {"hospital_name", type text}, {"city", type text}, {"state", type text}, {"county", type text}, {"hospital_type", type text}, {"ownership", type text}, {"ownership_group", type text}, {"overall_star_rating", Int64.Type}, {"patient_survey_star_rating", Int64.Type}, {"beds", Int64.Type}, {"bed_size_band", type text}, {"teaching_status", type text}, {"urban_rural", type text}, {"dsh_patient_pct", type number}, {"provider_type", type text}, {"base_operating_share", type number}, {"is_illinois", type logical}, {"is_chicago_metro", type logical}, {"is_our_system", type logical}, {"our_system_role", type text}}, "en-US")
+				in
+				    Typed
+

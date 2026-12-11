@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "eed11cdd37a25d2daa13",
+  "position": {
+    "x": 225,
+    "y": 90,
+    "z": 3000,
+    "width": 195,
+    "height": 100,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Payment Cut % - Chicago Metro"
+                }
+              },
+              "queryRef": "_Measures.Avg Payment Cut % - Chicago Metro",
+              "nativeQueryRef": "Avg Payment Cut % - Chicago Metro"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average cut: Chicago metro'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

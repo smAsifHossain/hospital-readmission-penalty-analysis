@@ -1,0 +1,19 @@
+{
+  "name": "HRRP",
+  "dataColors": [
+    "#1F6E8C",
+    "#9C9C9C",
+    "#E0712F",
+    "#3D8B5A",
+    "#6B7B86",
+    "#8FA9B8",
+    "#C9D7DF",
+    "#0E2F44"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B1B1B",
+  "tableAccent": "#1F6E8C",
+  "good": "#1F6E8C",
+  "neutral": "#FFFFFF",
+  "bad": "#E0712F"
+}
