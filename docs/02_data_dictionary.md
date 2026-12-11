@@ -3,7 +3,7 @@
 Every column in the cleaned staging tables (`stg_*`, built by
 [`sql/01_staging.sql`](../sql/01_staging.sql)). Sources, URLs, download dates and file hashes are
 in [`data/raw/MANIFEST.csv`](../data/raw/MANIFEST.csv). The star-schema tables built on top of
-these are documented in the model section below once `sql/02_model.sql` is written.
+these (`sql/02_model.sql`) are at the end.
 
 **Conventions:** `ccn` is the 6-character CMS Certification Number, stored as text. Rates and
 shares are fractions (0.153 = 15.3%). NULL always means "not published by CMS", never zero.
@@ -115,3 +115,62 @@ shares are fractions (0.153 = 15.3%). NULL always means "not published by CMS", 
 | completed_surveys | INTEGER | Number of Completed Surveys | Surveys behind the rating. |
 | survey_response_rate | DOUBLE | Survey Response Rate Percent ÷ 100 | Response rate. |
 | period_start, period_end | DATE | Start Date, End Date | 2025-01-01 to 2025-12-31. |
+
+# Star schema (`sql/02_model.sql`)
+
+These are the tables exported to Power BI.
+
+## `dim_hospital` — one row per hospital in either HRRP year (2,963 rows)
+
+Descriptive columns from the staging tables above (`hospital_name`, `city`, `state`, `county`,
+`zip5`, `hospital_type`, `ownership`, `has_emergency_services`, `overall_star_rating`,
+`patient_survey_star_rating`, `beds`, `resident_to_bed_ratio`, `urban_rural`, `dsh_patient_pct`,
+`provider_type`) plus these derived columns:
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ownership_group | VARCHAR | Non-profit, For-profit (incl. physician-owned), Government (incl. VA, DoD, tribal) or Unknown. |
+| bed_size_band | VARCHAR | Small (<100), Medium (100–299), Large (300–499), Very large (500+), Unknown. Numbered so they sort. |
+| teaching_status | VARCHAR | Non-teaching (0 residents per bed), Minor (< 0.25), Major (≥ 0.25), Unknown. |
+| base_operating_share | DOUBLE | 1 ÷ (1 + IME + DSH + outlier factors): share of Medicare inpatient payments the HRRP cut applies to. |
+| is_illinois | BOOLEAN | State = IL. |
+| is_chicago_metro | BOOLEAN | Illinois county in the Chicago metro area (Cook, DuPage, Lake, Will, Kane, McHenry, Kendall, DeKalb, Grundy). |
+| is_our_system, our_system_role | BOOLEAN, VARCHAR | The 8 hospitals of the fictional client (see project brief). |
+
+## `dim_condition` (6 rows)
+
+`condition_code`, `condition_name`, `condition_type` (Medical or Surgical), `sort_order`.
+
+## `fact_penalty` — hospital × fiscal year (5,857 rows)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ccn, fiscal_year | VARCHAR, INTEGER | Key. |
+| payment_adjustment_factor, payment_reduction_rate | DOUBLE | As published by CMS. |
+| is_penalized | BOOLEAN | Factor below 1.0. |
+| is_at_cap | BOOLEAN | Uncapped formula total ≥ 3%, so the cap applies. |
+| dual_proportion, peer_group, neutrality_modifier | | As published. |
+| conditions_eligible | INTEGER | Conditions with 25+ discharges. |
+| conditions_penalized | INTEGER | Conditions with the penalty flag. |
+| est_penalty_usd | DOUBLE | Estimated annual penalty: 2024 Medicare payments × base share × reduction rate. NULL if no payment data. |
+| est_penalty_upper_usd | DOUBLE | Upper bound: 2024 Medicare payments × reduction rate. |
+
+## `fact_readmission` — hospital × condition × fiscal year (35,142 rows)
+
+| Column | Type | Description |
+|--------|------|-------------|
+| ccn, condition_code, fiscal_year | | Key. |
+| eligible_discharges, err, peer_median_err, is_penalized, drg_payment_ratio | | As in `stg_hrrp_condition_year`. |
+| is_eligible | BOOLEAN | 25+ discharges. |
+| err_gap_vs_peers | DOUBLE | ERR − peer median. Positive = more readmissions than similar hospitals. |
+| penalty_rate_uncapped | DOUBLE | This condition's term in CMS's formula (0 if not flagged). |
+| penalty_rate | DOUBLE | Same after the 3% cap; sums to the hospital's reduction rate. |
+| share_of_hospital_penalty | DOUBLE | This condition's share of the hospital's penalty (NULL if no penalty). |
+| est_penalty_usd | DOUBLE | Hospital's estimated dollars × share. |
+| pdc_discharges, pdc_readmissions, predicted_rate, expected_rate, footnote_code | | FY 2026 rows only, from the rates file. |
+| excess_readmissions | DOUBLE | FY 2026 only: discharges × (predicted − expected rate). NULL when discharges are suppressed. |
+
+## `fact_medicare_payments` — hospital, calendar 2024 (2,934 rows)
+
+`ccn`, `payment_year`, `total_discharges`, `total_beneficiaries`, `total_medicare_payment_usd`,
+`est_base_operating_payment_usd` (= payments × base share).

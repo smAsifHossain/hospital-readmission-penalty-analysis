@@ -154,3 +154,49 @@ SELECT 'cms_penalty_formula_reproduces_paf',
             JOIN stg_hrrp_condition_year c USING (fiscal_year, ccn)
             GROUP BY h.fiscal_year, h.ccn)
         WHERE abs(paf_published - paf_rebuilt) > 0.0001)
+
+-- ======================== Model (02_model.sql) ========================
+
+-- @test
+SELECT 'unique_dim_hospital', (SELECT count(*) - count(DISTINCT ccn) FROM dim_hospital)
+-- @test
+SELECT 'unique_fact_penalty', (SELECT count(*) - count(DISTINCT (ccn, fiscal_year)) FROM fact_penalty)
+-- @test
+SELECT 'unique_fact_readmission',
+       (SELECT count(*) - count(DISTINCT (ccn, condition_code, fiscal_year)) FROM fact_readmission)
+-- @test
+-- Referential integrity: every fact row points to a real dimension row (no orphans).
+SELECT 'fk_facts_to_dim_hospital',
+       (SELECT count(*) FROM fact_penalty           WHERE ccn NOT IN (SELECT ccn FROM dim_hospital))
+     + (SELECT count(*) FROM fact_readmission       WHERE ccn NOT IN (SELECT ccn FROM dim_hospital))
+     + (SELECT count(*) FROM fact_medicare_payments WHERE ccn NOT IN (SELECT ccn FROM dim_hospital))
+-- @test
+SELECT 'fk_fact_readmission_to_dim_condition',
+       (SELECT count(*) FROM fact_readmission WHERE condition_code NOT IN (SELECT condition_code FROM dim_condition))
+-- @test
+-- The condition-level penalty rates add up to the hospital's published cut (within rounding).
+SELECT 'condition_rates_sum_to_hospital_rate',
+       (SELECT count(*) FROM (
+            SELECT p.ccn, p.fiscal_year, any_value(p.payment_reduction_rate) AS published,
+                   sum(f.penalty_rate) AS rebuilt
+            FROM fact_penalty p JOIN fact_readmission f USING (ccn, fiscal_year)
+            GROUP BY ALL)
+        WHERE abs(published - rebuilt) > 0.0001)
+-- @test
+-- Condition dollars add up to the hospital's estimated dollars.
+SELECT 'condition_dollars_sum_to_hospital_dollars',
+       (SELECT count(*) FROM (
+            SELECT p.ccn, p.fiscal_year, any_value(p.est_penalty_usd) AS hosp, sum(f.est_penalty_usd) AS cond
+            FROM fact_penalty p JOIN fact_readmission f USING (ccn, fiscal_year)
+            WHERE p.est_penalty_usd > 0 GROUP BY ALL)
+        WHERE abs(hosp - cond) > 1)
+-- @test
+-- Headline estimate is never above the upper bound, and the base share is a valid fraction.
+SELECT 'estimate_within_bounds',
+       (SELECT count(*) FROM fact_penalty WHERE est_penalty_usd > est_penalty_upper_usd + 0.01)
+     + (SELECT count(*) FROM dim_hospital WHERE base_operating_share NOT BETWEEN 0 AND 1)
+-- @test
+-- All 8 "our system" hospitals are in the FY 2027 program and have a dollar estimate.
+SELECT 'our_system_complete',
+       8 - (SELECT count(*) FROM fact_penalty p JOIN dim_hospital d USING (ccn)
+            WHERE d.is_our_system AND p.fiscal_year = 2027 AND p.est_penalty_usd IS NOT NULL)

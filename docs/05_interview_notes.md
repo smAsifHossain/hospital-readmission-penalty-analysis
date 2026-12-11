@@ -31,3 +31,27 @@ hospital's penalty comes from each condition.
 
 **Numbers to remember.** 2,912 hospitals in the FY 2027 program; 2,334 of them (80%) get a cut;
 the average cut is 0.35% of base operating payments.
+
+## Phase 2: the SQL model
+
+**What it does.** `sql/02_model.sql` turns the clean tables into a star schema: two dimensions
+(`dim_hospital`, `dim_condition`) and three fact tables (`fact_penalty` per hospital and year,
+`fact_readmission` per hospital, condition and year, `fact_medicare_payments`). Nine more tests
+check keys, orphans and that the pieces add up.
+
+**Why these choices.**
+
+- *Star schema.* It's what Power BI is built for: slicers live on dimensions, numbers live on
+  facts, and every measure respects every filter without complicated DAX.
+- *Exact condition attribution.* Each condition's slice of a penalty is its term in CMS's formula,
+  scaled down if the hospital hits the 3% cap. A test checks the slices add up to the published cut.
+- *Better dollar estimate.* HRRP only cuts base operating payments, not teaching, safety-net or
+  outlier add-ons. Instead of a flat guess, I used each hospital's own add-on factors from the
+  CMS impact file. That matters: for an academic hospital like Loyola only 68% of Medicare
+  inpatient dollars are exposed, so a naive estimate would overstate its penalty by about 47%.
+- *"Our system".* The client is fictional, so I grouped 8 real Chicago-area hospitals chosen to
+  cover every segment (size, teaching, ownership, county, poverty peer group) before looking at
+  what drives their penalties, to avoid cherry-picking.
+
+**Numbers to remember.** Estimated FY 2027 HRRP penalties nationally: about $323 million
+(upper bound $372 million). Our 8 hospitals: about $2.6 million a year.

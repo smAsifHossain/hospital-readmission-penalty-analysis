@@ -11,13 +11,26 @@ analysis has a clear audience and a decision to support.
 
 ## "Our system" hospitals
 
-_Chosen after the data is loaded, so the choice is based on real CCNs and real penalty status._
-_Rule for choosing: 5 to 8 general acute-care hospitals in Cook, DuPage and Lake counties that are
-paid under IPPS (so they are eligible for HRRP), with a mix of sizes and ownership types._
+The client is fictional, so "our system" is a made-up grouping of 8 real hospitals. They were
+chosen from the 53 HRRP hospitals in Cook, DuPage and Lake counties **before looking at which
+conditions drive their penalties**, to span the segments the analysis compares: size (166 to 516
+beds), teaching status, ownership (non-profit, for-profit, government), county and dual-eligible
+peer group (1, 2, 4 and 5). One low-penalty hospital is included on purpose as an internal
+best-practice benchmark. All 8 are paid under IPPS and have Medicare payment data, so each gets a
+dollar estimate. The list is the `ref_our_system` table in `sql/02_model.sql`.
 
-| Hospital | CCN | Why chosen |
-|----------|-----|------------|
-| _to fill in from `dim_hospital`_ | | |
+| Hospital | CCN | County | Beds | Role in the analysis |
+|----------|-----|--------|-----:|----------------------|
+| Loyola University Medical Center | 140276 | Cook | 516 | Academic flagship: major teaching, large |
+| John H Stroger Jr Hospital | 140124 | Cook | 428 | Public safety-net teaching hospital |
+| Northwest Community Hospital | 140252 | Cook | 424 | Large community hospital, non-teaching |
+| Palos Community Hospital | 140062 | Cook | 318 | Mid-size community hospital |
+| Northwestern Medicine Central DuPage Hospital | 140242 | DuPage | 385 | Internal best-practice benchmark (low penalty) |
+| Elmhurst Memorial Hospital | 140200 | DuPage | 258 | Mid-size suburban hospital, for-profit per CMS |
+| Advocate Good Shepherd Hospital | 140291 | Lake | 176 | Small suburban hospital |
+| Vista Medical Center East | 140084 | Lake | 166 | Small for-profit hospital, high-poverty area |
+
+Bed counts are from the FY 2027 IPPS impact file; ownership is as CMS records it.
 
 ## Business questions
 

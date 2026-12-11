@@ -42,41 +42,45 @@ condition's term in the sum. Only the conversion to dollars is an estimate.
 ## Derived measures
 
 ```sql
--- Excess readmissions per hospital and condition.
--- CMS publishes the rates as percentages (e.g. 15.3 means 15.3%), so divide by 100.
-excess_readmissions = discharges * (predicted_rate - expected_rate) / 100
+-- Each condition's exact share of the hospital's cut (one term of the CMS formula).
+penalty_rate_uncapped = neutrality_modifier * drg_payment_ratio * (err - peer_median_err)   -- flagged conditions only
+penalty_rate          = penalty_rate_uncapped * least(1, 0.03 / hospital_total_uncapped)    -- applies the 3% cap
 
--- Penalty rate: the share of payments CMS withholds.
-penalty_rate = 1 - payment_adjustment_factor
+-- Excess readmissions per hospital and condition (FY 2026 period: the only one with counts).
+excess_readmissions = discharges * (predicted_rate - expected_rate)    -- rates stored as fractions
 
--- Estimated annual penalty in dollars (upper-bound proxy, always labelled "estimated").
-est_penalty_usd_upper = total_medicare_payment_usd * penalty_rate
+-- Penalty rate for the hospital: the share of base payments CMS withholds.
+payment_reduction_rate = 1 - payment_adjustment_factor
 ```
 
-## Penalty-dollar estimate: why it is a range
+## Penalty-dollar estimate
 
-CMS does not publish the dollar penalty for each hospital. We estimate it from two public numbers:
-the payment adjustment factor (exact, from CMS) and the hospital's Medicare inpatient payments
-(from the Medicare Inpatient Hospitals by Provider file).
+CMS does not publish the dollar penalty for each hospital. We estimate it from the exact
+payment reduction rate and the hospital's Medicare inpatient payments (Medicare Inpatient
+Hospitals by Provider, calendar 2024, fee-for-service).
 
-The catch: the factor applies only to **base operating DRG payments**. Total Medicare payments in the
-inpatient file also include things the factor does not touch, such as capital payments, outlier
-payments, and add-ons for teaching (IME) and low-income patients (DSH). So:
+The catch: the cut applies only to **base operating DRG payments**. The payments in the inpatient
+file also include add-ons the cut does not touch: teaching (IME), safety-net (DSH), outlier and
+capital payments. So we report two numbers, both labelled "estimated":
 
-- **Upper bound:** `total Medicare payments × penalty rate`. Too high, because it applies the cut to
-  money CMS does not cut.
-- **Lower bound:** `total Medicare payments × 70% × penalty rate`. The 70% is a stated assumption
-  for the base-operating share of payments, not a CMS figure. It is lower for large teaching and
-  safety-net hospitals, which get bigger add-ons.
+- **Estimated penalty (headline):**
+  `total Medicare payments ÷ (1 + IME factor + DSH factor + outlier share) × reduction rate`.
+  The three add-on factors are hospital-specific and come from the FY 2027 IPPS impact file.
+  This matters most for large teaching and safety-net hospitals: for Loyola the base share is
+  0.68 and for Stroger 0.59, against a median of about 0.95 across all IPPS hospitals.
+  It is still slightly high, because capital and uncompensated-care payments are not removed.
+- **Upper bound:** `total Medicare payments × reduction rate` (applies the cut to all of it).
 
-We report both, call the result "estimated penalty", and never present it as exact.
+Across all hospitals, FY 2027 adds up to an estimated **$323 million** (upper bound $372 million)
+from the 2,885 hospitals with payment data. This replaces the flat 70% assumption in the first
+draft of this document with a hospital-specific share.
 
 ## Assumptions
 
 - The payment-data year and the penalty fiscal year are close enough to combine (both are stated on
   the dashboard). Payments change year to year, so the dollars are an order of magnitude, not a bill.
-- Hospitals missing from the inpatient payments file get no dollar estimate. They are counted and
-  reported, never set to $0.
+- Hospitals missing from the inpatient payments file get no dollar estimate (27 in FY 2027). They
+  are counted and reported, never set to $0.
 - Suppressed values ("Too Few to Report", "N/A") are treated as missing (NULL), never as zero.
 
 ## Scenario model (question 4)
