@@ -1,0 +1,7 @@
+condition_name,our_system_pct_flagged,chicago_pct_flagged,us_pct_flagged,us_pct_of_penalty_dollars
+Heart attack (AMI),50.0,58.8,50.1,12.6
+Heart failure,50.0,40.0,49.5,21.0
+Pneumonia,75.0,58.3,49.9,34.6
+COPD,75.0,49.1,49.8,5.9
+Bypass surgery (CABG),71.4,61.5,49.3,17.4
+Hip/knee replacement (THA/TKA),50.0,50.0,49.7,8.5

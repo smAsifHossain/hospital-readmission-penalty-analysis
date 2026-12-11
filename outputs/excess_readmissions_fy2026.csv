@@ -1,0 +1,7 @@
+condition_name,discharges,readmissions,excess_readmissions,hospital_rows_suppressed
+Heart attack (AMI),1370.0,210.0,9.2,2
+Heart failure,6103.0,1209.0,21.9,0
+Pneumonia,5330.0,933.0,45.1,0
+COPD,1661.0,330.0,6.6,0
+Bypass surgery (CABG),635.0,71.0,1.3,3
+Hip/knee replacement (THA/TKA),1842.0,101.0,5.9,5
