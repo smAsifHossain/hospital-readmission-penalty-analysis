@@ -34,13 +34,18 @@ See the full [project brief](docs/01_project_brief.md).
 
 ## Data
 
-| # | Dataset | Used for | Downloaded on |
-|---|---------|----------|---------------|
-| 1 | CMS Hospital Readmissions Reduction Program, hospital file | Excess readmission ratios, predicted and expected rates per condition | _YYYY-MM-DD_ |
-| 2 | HRRP Supplemental Data File / IPPS final rule Table 15 | Payment adjustment factor per hospital | _YYYY-MM-DD_ |
-| 3 | CMS Hospital General Information | Name, location, ownership, type, star rating | _YYYY-MM-DD_ |
-| 4 | Medicare Inpatient Hospitals by Provider | Medicare discharges and payments | _YYYY-MM-DD_ |
-| 5 | HCAHPS patient survey (optional) | Patient-experience scores | _YYYY-MM-DD_ |
+All data is public and downloaded from official CMS sites by `scripts/download_data.py`
+(URLs, dates and SHA-256 hashes in [`data/raw/MANIFEST.csv`](data/raw/MANIFEST.csv)).
+
+| # | Dataset | Used for | Period covered | Downloaded on |
+|---|---------|----------|----------------|---------------|
+| 1 | HRRP Supplemental Data File, FY 2027 (IPPS final rule) | Payment adjustment factor, ERR, peer-group median and payment weight per hospital and condition | Discharges Jul 2023 – Jun 2025; penalty year Oct 2026 – Sep 2027 | 2026-12-11 |
+| 2 | HRRP Supplemental Data File, FY 2026 | Same, previous year, for the trend | Discharges Jul 2021 – Jun 2024 | 2026-12-11 |
+| 3 | HRRP hospital file (Provider Data Catalog), FY 2026 | Predicted and expected readmission rates, readmission counts | Jul 2021 – Jun 2024 | 2026-12-11 |
+| 4 | Hospital General Information | Name, county, type, ownership, overall star rating | Current | 2026-12-11 |
+| 5 | Medicare Inpatient Hospitals by Provider | Medicare fee-for-service discharges and payments | Calendar 2024 | 2026-12-11 |
+| 6 | FY 2027 IPPS Impact File | Beds, teaching intensity, safety-net share, urban/rural | Latest cost reports | 2026-12-11 |
+| 7 | HCAHPS patient survey (summary star rating) | Patient-experience rating | Calendar 2025 | 2026-12-11 |
 
 Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as text. Column details are in the [data dictionary](docs/02_data_dictionary.md).
 
@@ -65,11 +70,15 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   ├── 01_project_brief.md      # stakeholder, questions, KPIs, scope
 │   ├── 02_data_dictionary.md    # every column used, source, type
 │   ├── 03_cleaning_log.md       # each decision + rows affected
-│   ├── 04_methodology.md        # penalty-dollar estimate, assumptions
+│   ├── 04_methodology.md        # penalty formula, dollar estimate, assumptions
+│   ├── 05_interview_notes.md    # what each phase does and why
 │   └── exec_deck.pdf            # 5-7 slides (to come)
 ├── data/
 │   ├── raw/                     # untouched CMS downloads
 │   └── processed/               # cleaned tables for Power BI
+├── scripts/
+│   ├── download_data.py         # fetch raw CMS files + manifest
+│   └── build_database.py        # rebuild DuckDB and run tests
 ├── sql/
 │   ├── 00_load_raw.sql
 │   ├── 01_staging.sql
@@ -86,13 +95,13 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 
 ## How to reproduce
 
-_Steps to be finalized. Planned outline:_
-
 1. Clone this repo and install Python packages: `pip install -r requirements.txt`
-2. Download the CMS files listed above into `data/raw/`.
-3. Run the SQL scripts in order (`00` to `04`) with DuckDB.
-4. Run the notebooks in `notebooks/`.
-5. Open the Power BI file in `powerbi/`.
+2. Optional: re-download the raw files with `python scripts/download_data.py` (the small ones are
+   already committed in `data/raw/`; this also fetches the 173 MB HCAHPS file, which is not).
+3. Build the database and run the data tests: `python scripts/build_database.py`
+   (creates `data/hrrp.duckdb` from `sql/00` to `sql/02`, then runs `sql/04_tests.sql`).
+4. Run the notebooks in `notebooks/` _(to come)_.
+5. Open the Power BI file in `powerbi/` _(to come)_.
 
 ## Author
 

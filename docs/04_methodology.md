@@ -14,6 +14,31 @@ Source: CMS HRRP program page and the FY 2027 HRRP infographic. From FY 2027, ER
 Advantage as well as fee-for-service patients, but the cut still applies only to fee-for-service
 base operating DRG payments.
 
+## Data years used
+
+- **Penalty year analysed: FY 2027** (cuts apply to discharges Oct 1 2026 – Sep 30 2027). The
+  FY 2027 supplemental file says its ERRs are based on discharges from Jul 1 2023 to Jun 30 2025.
+- **Trend:** the FY 2026 supplemental file (discharges Jul 2021 – Jun 2024) gives last year's
+  factor and ERRs for the same hospitals.
+- **Rates and counts:** CMS publishes predicted/expected rates and readmission counts only in the
+  Provider Data Catalog file, whose latest release is FY 2026. Excess-readmission *counts* are
+  therefore from the FY 2026 period and labelled that way.
+- **Dollars:** Medicare inpatient payments are calendar year 2024, the latest available.
+
+## The CMS penalty formula (reproduced exactly)
+
+The supplemental file publishes every input to CMS's formula, so we rebuild the factor ourselves:
+
+```
+payment_adjustment_factor = 1 - min(0.03, neutrality_modifier *
+    SUM over conditions with penalty flag = Y of  drg_payment_ratio * (ERR - peer_group_median_ERR))
+```
+
+Rebuilt factors match the published ones for **every** hospital in both years (within 0.0001,
+the rounding of the 4-decimal inputs). This is a data test in `sql/04_tests.sql`. It also means
+each condition's share of a hospital's penalty is **exact, not estimated**: it is that
+condition's term in the sum. Only the conversion to dollars is an estimate.
+
 ## Derived measures
 
 ```sql
@@ -56,11 +81,12 @@ We report both, call the result "estimated penalty", and never present it as exa
 
 ## Scenario model (question 4)
 
-If excess readmissions in a condition fall by *x*%, we assume the hospital's penalty rate falls in
-proportion to that condition's share of the hospital's total excess readmissions. This is a
-**directional simplification**: CMS's real formula weights each condition by its share of payments,
-compares hospitals with their peer group median rather than 1.0, and the 3% cap can bind. The
-scenario shows which fixes matter most, not the exact dollars a hospital would get back.
+Because the formula is reproduced exactly, the scenario re-runs it: if a hospital cuts its
+*excess* in a condition (ERR minus the peer median) by *x*%, that condition's term in the sum
+shrinks by *x*%, and we recompute the factor (keeping the 3% cap). Two assumptions keep it simple
+and are stated on the dashboard: the peer-group medians, payment weights and neutrality modifier
+stay at their FY 2027 values (in reality other hospitals improve too, which moves the median), and
+the dollar base stays the same.
 
 ## Limitations
 

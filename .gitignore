@@ -26,3 +26,8 @@ Thumbs.db
 
 # Secrets
 .env
+
+# Full HCAHPS file is 173 MB (GitHub limit is 100 MB). The download script rebuilds it,
+# and the small extract data/raw/hcahps_star_rating.csv is committed instead.
+data/raw/hcahps_hospital.csv
+data/interim/
