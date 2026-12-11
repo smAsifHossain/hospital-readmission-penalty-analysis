@@ -1,0 +1,31 @@
+trait,segment,hospitals,pct_penalized,avg_cut_pct,median_cut_pct
+Bed size,1. Small (<100 beds),1068,64.0,0.266,0.07
+Bed size,2. Medium (100-299),1187,88.5,0.433,0.29
+Bed size,3. Large (300-499),396,92.9,0.389,0.28
+Bed size,4. Very large (500+),252,90.9,0.311,0.205
+Bed size,Unknown,9,33.3,0.122,0.0
+Dual-eligible peer group,Peer group 1,583,70.0,0.32,0.13
+Dual-eligible peer group,Peer group 2,582,82.1,0.389,0.23
+Dual-eligible peer group,Peer group 3,583,84.0,0.37,0.25
+Dual-eligible peer group,Peer group 4,582,83.3,0.361,0.22
+Dual-eligible peer group,Peer group 5,582,81.3,0.332,0.18
+Overall star rating,1 stars,168,94.6,0.6,0.415
+Overall star rating,2 stars,562,93.4,0.545,0.405
+Overall star rating,3 stars,823,88.5,0.362,0.25
+Overall star rating,4 stars,765,81.2,0.287,0.17
+Overall star rating,5 stars,281,70.5,0.195,0.08
+Overall star rating,Not rated,313,32.9,0.167,0.0
+Ownership,For-profit,649,74.1,0.418,0.21
+Ownership,Government,422,76.1,0.274,0.13
+Ownership,Non-profit,1840,83.2,0.35,0.22
+Ownership,Unknown,1,100.0,0.19,0.19
+Patient survey stars,1 stars,86,96.5,0.603,0.515
+Patient survey stars,2 stars,607,93.4,0.484,0.35
+Patient survey stars,3 stars,1241,86.4,0.368,0.24
+Patient survey stars,4 stars,638,73.2,0.276,0.115
+Patient survey stars,5 stars,61,45.9,0.152,0.0
+Patient survey stars,Not rated,279,41.9,0.16,0.0
+Teaching status,Major teaching,422,89.6,0.387,0.25
+Teaching status,Minor teaching,870,88.5,0.408,0.27
+Teaching status,Non-teaching,1611,73.4,0.318,0.15
+Teaching status,Unknown,9,33.3,0.122,0.0

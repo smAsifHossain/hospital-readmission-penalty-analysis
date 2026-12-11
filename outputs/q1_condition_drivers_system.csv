@@ -1,0 +1,7 @@
+condition_name,hospitals_eligible,hospitals_penalized,est_penalty_kusd,pct_of_system_penalty
+Pneumonia,8,6,1108.4,42.5
+Bypass surgery (CABG),7,5,634.5,24.3
+Heart failure,8,4,398.1,15.3
+Hip/knee replacement (THA/TKA),6,3,176.5,6.8
+COPD,8,6,157.0,6.0
+Heart attack (AMI),8,4,133.3,5.1

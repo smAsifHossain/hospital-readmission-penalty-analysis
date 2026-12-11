@@ -1,0 +1,4 @@
+conditions_targeted,excess_cut_pct,current_est_penalty_usd,scenario_est_penalty_usd,est_recovered_usd_per_year
+PN + CABG,10.0,2607903.0,2435419.0,172484.0
+PN + CABG,25.0,2607903.0,2174127.0,433776.0
+PN + CABG,50.0,2607903.0,1738640.0,869263.0

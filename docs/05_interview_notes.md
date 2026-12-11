@@ -55,3 +55,31 @@ check keys, orphans and that the pieces add up.
 
 **Numbers to remember.** Estimated FY 2027 HRRP penalties nationally: about $323 million
 (upper bound $372 million). Our 8 hospitals: about $2.6 million a year.
+
+## Phase 3: the analysis
+
+**What it does.** `sql/03_analysis.sql` holds one named query per business question;
+`scripts/run_analysis.py` saves each result to `outputs/`, so every number in the README traces
+to a file. Two notebooks explore the data (`01_eda`) and answer the questions with charts and a
+regression (`02_drivers_and_scenarios`).
+
+**Answers in one line each.**
+
+1. **Conditions:** pneumonia (42% of our estimated penalty) and bypass surgery (24%).
+2. **Dollars:** about $2.6 million a year across 8 hospitals in FY 2027, down from $3.1 million;
+   Good Shepherd's cut nearly doubled to 1.53% while Palos and Elmhurst roughly halved theirs.
+3. **Traits:** each extra CMS overall star goes with a 0.12-point smaller cut; teaching status
+   doesn't matter once size and stars are included; the poorest peer group gets *smaller* cuts.
+4. **Scenario:** cutting pneumonia and CABG excess by 10% returns about $172K a year.
+
+**Why these choices.**
+
+- *Peer median, not 1.0.* About half of eligible hospitals are flagged on every condition
+  because the bar is the peer median. So "get below 1.0" is the wrong goal; "beat similar
+  hospitals" is the right one.
+- *Regression with robust errors.* Segments one at a time can mislead (big hospitals are also
+  teaching hospitals). One model with all traits shows which ones still matter together.
+  HC3 standard errors because the cut is skewed with many zeros. It's association, not causation.
+- *Scenario from the real formula.* Shrinking a condition's term in CMS's formula and re-applying
+  the 3% cap is more honest than a rule of thumb, and the assumptions (peer medians fixed) are
+  written next to the result.

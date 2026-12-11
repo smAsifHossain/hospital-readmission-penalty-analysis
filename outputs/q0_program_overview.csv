@@ -1,0 +1,4 @@
+scope,hospitals,hospitals_penalized,pct_penalized,avg_cut_pct,median_cut_pct,hospitals_at_3pct_cap,est_penalty_musd,est_penalty_upper_musd
+All hospitals (US),2912,2334.0,80.2,0.354,0.2,10.0,323.1,371.7
+Illinois,112,103.0,92.0,0.344,0.23,0.0,13.8,15.6
+Other states,2800,2231.0,79.7,0.355,0.2,10.0,309.3,356.2
