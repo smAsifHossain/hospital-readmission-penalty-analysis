@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Scenario Condition.condition_name",
-              "nativeQueryRef": "condition_name"
+              "nativeQueryRef": "condition_name",
+              "displayName": "Condition"
             }
           ]
         }
@@ -41,6 +42,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Basic'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -117,6 +131,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Conditions to improve'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_condition.condition_name",
-              "nativeQueryRef": "condition_name"
+              "nativeQueryRef": "condition_name",
+              "displayName": "Condition"
             }
           ]
         },
@@ -95,6 +96,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Share of eligible hospitals flagged: our system vs US (about 50% by design)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

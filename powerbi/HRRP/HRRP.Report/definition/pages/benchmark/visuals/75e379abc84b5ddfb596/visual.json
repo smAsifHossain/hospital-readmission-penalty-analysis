@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_hospital.overall_star_rating",
-              "nativeQueryRef": "overall_star_rating"
+              "nativeQueryRef": "overall_star_rating",
+              "displayName": "Overall star rating"
             }
           ]
         },
@@ -81,6 +82,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'US: better-rated hospitals get smaller cuts'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Excess Cut %.Excess Cut %",
-              "nativeQueryRef": "Excess Cut %"
+              "nativeQueryRef": "Excess Cut %",
+              "displayName": "Excess cut %"
             }
           ]
         }
@@ -41,6 +42,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Basic'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "header": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
@@ -123,6 +137,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Cut in readmissions above the peer median'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

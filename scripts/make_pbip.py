@@ -250,6 +250,11 @@ def lit(value: str) -> dict:
     return {"expr": {"Literal": {"Value": value}}}
 
 
+def raw_lit(value: str) -> dict:
+    """A literal inside a FillRule (no "expr" wrapper)."""
+    return {"Literal": {"Value": value}}
+
+
 def text_lit(s: str) -> dict:
     return lit("'" + s.replace("'", "''") + "'")
 
@@ -262,11 +267,21 @@ def column(entity: str, name: str) -> dict:
     return {"Column": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": name}}
 
 
+# Header text shown in tables and slicers instead of the raw column name.
+COLUMN_LABELS = {"hospital_name": "Hospital", "condition_name": "Condition", "county": "County", "beds": "Beds",
+                 "teaching_status": "Teaching status", "bed_size_band": "Bed size",
+                 "overall_star_rating": "Overall star rating", "is_our_system": "Our system",
+                 "Excess Cut %": "Excess cut %"}
+
+
 def projection(field: dict) -> dict:
     kind = "Measure" if "Measure" in field else "Column"
     entity = field[kind]["Expression"]["SourceRef"]["Entity"]
     prop = field[kind]["Property"]
-    return {"field": field, "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
+    proj = {"field": field, "queryRef": f"{entity}.{prop}", "nativeQueryRef": prop}
+    if prop in COLUMN_LABELS:
+        proj["displayName"] = COLUMN_LABELS[prop]
+    return proj
 
 
 def in_filter(name: str, entity: str, col: str, values: list[str]) -> dict:
@@ -304,7 +319,8 @@ class Page:
             visual["objects"] = objects
         vco = dict(container or {})
         if title:
-            vco["title"] = [{"properties": {"show": lit("true"), "text": text_lit(title)}}]
+            vco["title"] = [{"properties": {"show": lit("true"), "text": text_lit(title), "fontSize": lit("11D"),
+                                            "fontColor": {"solid": {"color": text_lit("#33475B")}}}}]
         if vco:
             visual["visualContainerObjects"] = vco
         v = {"$schema": f"{SCHEMA}/definition/visualContainer/{V_VISUAL}/schema.json", "name": name,
@@ -323,15 +339,22 @@ class Page:
         self.add("textbox", x, y, w, h, objects={"general": [{"properties": {"paragraphs": paragraphs}}]})
 
     def card(self, x, y, w, h, m: str, title: str):
-        self.add("card", x, y, w, h, roles={"Values": [measure(m)]}, title=title)
+        labels = {"fontSize": lit("24D")}
+        if "$" in m:
+            labels["labelPrecision"] = lit("2L")
+        self.add("card", x, y, w, h, roles={"Values": [measure(m)]}, title=title,
+                 objects={"labels": [{"properties": labels}],
+                          "categoryLabels": [{"properties": {"show": lit("false")}}]})
 
     def bar(self, x, y, w, h, category: dict, values: list[dict], title: str, sort=True, kind="clusteredBarChart"):
         self.add(kind, x, y, w, h, roles={"Category": [category], "Y": values}, title=title,
                  objects={"labels": [{"properties": {"show": lit("true")}}]},
                  sort=values[0] if sort else None)
 
-    def slicer(self, x, y, w, h, field: dict, title: str, preselect: list[str] | None = None, single=False):
-        objects = {"data": [{"properties": {"mode": text_lit("Basic")}}]}
+    def slicer(self, x, y, w, h, field: dict, title: str, preselect: list[str] | None = None, single=False,
+               dropdown=False):
+        objects = {"data": [{"properties": {"mode": text_lit("Dropdown" if dropdown else "Basic")}}],
+                   "header": [{"properties": {"show": lit("false")}}]}
         if single:
             objects["selection"] = [{"properties": {"singleSelect": lit("true")}}]
         if preselect:
@@ -341,8 +364,8 @@ class Page:
 
 
 def header(p: Page, subtitle: str):
-    p.textbox(20, 10, 900, 45, p.title, size="22pt", bold=True, color=NAVY)
-    p.textbox(20, 52, 900, 28, subtitle, size="11pt", color="#6B7B86")
+    p.textbox(20, 5, 900, 55, p.title, size="22pt", bold=True, color=NAVY)
+    p.textbox(20, 52, 900, 36, subtitle, size="11pt", color="#6B7B86")
 
 
 ESTIMATE_NOTE = ("Dollar figures are estimates: CMS publishes the cut %, not dollars. Base = 2024 Medicare FFS "
@@ -368,10 +391,19 @@ def build_pages() -> list[Page]:
 
     p2 = Page("conditions", "Condition drill-down", [ours, fy27])
     header(p2, "Where exactly do we fall short of similar hospitals?")
-    p2.slicer(960, 15, 300, 70, cond, "Condition")
+    p2.slicer(960, 20, 300, 60, cond, "Condition", dropdown=True)
     p2.add("pivotTable", 20, 95, 640, 330,
            roles={"Rows": [hosp], "Columns": [cond], "Values": [measure("Avg ERR Gap vs Peers")]},
-           title="Gap to peer median (positive = more readmissions than similar hospitals; blank = under 25 cases)")
+           title="Gap to peer median (orange = more readmissions than similar hospitals; blank = under 25 cases)",
+           objects={"values": [{"properties": {"backColor": {"solid": {"color": {"expr": {"FillRule": {
+               "Input": measure("Avg ERR Gap vs Peers"),
+               "FillRule": {"linearGradient3": {
+                   "min": {"color": raw_lit(f"'{BLUE}'")},
+                   "mid": {"color": raw_lit("'#FFFFFF'"), "value": raw_lit("0D")},
+                   "max": {"color": raw_lit(f"'{ORANGE}'")},
+                   "nullColoringStrategy": {"strategy": raw_lit("'noColor'")}}}}}}}}},
+               "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}],
+                            "metadata": "_Measures.Avg ERR Gap vs Peers"}}]})
     p2.bar(680, 95, 580, 330, cond, [measure("% Flagged (of Eligible)"), measure("% Flagged - US")],
            "Share of eligible hospitals flagged: our system vs US (about 50% by design)", sort=False)
     p2.add("tableEx", 20, 440, 900, 270,
@@ -380,7 +412,7 @@ def build_pages() -> list[Page]:
            title="Flagged conditions and their dollars",
            sort=measure("Est Penalty $ by Condition"),
            filters=[in_filter("flagged", "fact_readmission", "is_penalized", ["true"])])
-    p2.card(940, 440, 320, 130, "Excess Readmissions (FY2026)", "Readmissions above expected (FY 2026 period)")
+    p2.card(940, 440, 320, 150, "Excess Readmissions (FY2026)", "Excess readmissions (FY 2026)")
 
     p3 = Page("benchmark", "Peer benchmark", [fy27])
     header(p3, "How do we compare, and what goes with low penalties?")
@@ -388,12 +420,19 @@ def build_pages() -> list[Page]:
                                 ("Avg Payment Cut % - Chicago Metro", "Chicago metro"),
                                 ("Avg Payment Cut % - Illinois", "Illinois"), ("Avg Payment Cut % - US", "US")]):
         p3.card(20 + i * 205, 90, 195, 100, m, f"Average cut: {t}")
-    p3.slicer(860, 90, 195, 100, column("dim_hospital", "bed_size_band"), "Bed size")
-    p3.slicer(1065, 90, 195, 100, column("dim_hospital", "teaching_status"), "Teaching status")
+    p3.slicer(860, 90, 195, 70, column("dim_hospital", "bed_size_band"), "Bed size", dropdown=True)
+    p3.slicer(1065, 90, 195, 70, column("dim_hospital", "teaching_status"), "Teaching status", dropdown=True)
     p3.add("scatterChart", 20, 205, 610, 300,
            roles={"Category": [hosp], "Series": [column("dim_hospital", "is_our_system")],
                   "X": [measure("Avg Overall Star Rating")], "Y": [measure("Avg Payment Cut %")]},
-           title="Chicago metro: star rating vs cut (our hospitals highlighted)",
+           title="Chicago metro: star rating vs cut (our hospitals in orange)",
+           objects={"dataPoint": [
+               {"properties": {"fill": {"solid": {"color": text_lit(color)}}},
+                "selector": {"data": [{"scopeId": {"Comparison": {
+                    "ComparisonKind": 0, "Left": column("dim_hospital", "is_our_system"),
+                    "Right": {"Literal": {"Value": flag}}}}}]}}
+               for flag, color in (("true", ORANGE), ("false", GREY))],
+               "legend": [{"properties": {"show": lit("false")}}]},
            filters=[in_filter("chicago", "dim_hospital", "is_chicago_metro", ["true"])])
     p3.bar(650, 205, 610, 300, column("dim_hospital", "overall_star_rating"), [measure("Avg Payment Cut %")],
            "US: better-rated hospitals get smaller cuts", sort=False, kind="clusteredColumnChart")

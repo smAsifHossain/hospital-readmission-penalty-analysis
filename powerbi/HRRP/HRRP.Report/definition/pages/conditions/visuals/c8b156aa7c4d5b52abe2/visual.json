@@ -6,7 +6,7 @@
     "y": 440,
     "z": 6000,
     "width": 320,
-    "height": 130,
+    "height": 150,
     "tabOrder": 6000
   },
   "visual": {
@@ -33,6 +33,34 @@
         }
       }
     },
+    "objects": {
+      "labels": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "24D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -47,7 +75,25 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Readmissions above expected (FY 2026 period)'"
+                  "Value": "'Excess readmissions (FY 2026)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

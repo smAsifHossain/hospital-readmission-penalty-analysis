@@ -147,13 +147,15 @@ table _Measures
 		lineageTag: 15eb15d2-8c2a-5b2b-864f-96025ab814c9
 
 	measure 'Chicago Rank by Cut' =
+			VAR CurrentCut = [Avg Payment Cut %]
+			RETURN
 			IF (
 			    HASONEVALUE ( dim_hospital[ccn] ) && SELECTEDVALUE ( dim_hospital[is_chicago_metro] ) = TRUE (),
 			    RANKX (
 			        CALCULATETABLE ( VALUES ( dim_hospital[ccn] ), REMOVEFILTERS ( dim_hospital ),
 			                         dim_hospital[is_chicago_metro] = TRUE () ),
-			        [Avg Payment Cut %],
-			        ,
+			        CALCULATE ( [Avg Payment Cut %], ALLEXCEPT ( dim_hospital, dim_hospital[ccn] ) ),
+			        CurrentCut,
 			        DESC,
 			        SKIP
 			    )
