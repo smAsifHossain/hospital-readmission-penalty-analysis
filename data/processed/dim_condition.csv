@@ -1,0 +1,7 @@
+condition_code,condition_name,condition_type,sort_order
+AMI,Heart attack (AMI),Medical,1
+HF,Heart failure,Medical,2
+PN,Pneumonia,Medical,3
+COPD,COPD,Medical,4
+CABG,Bypass surgery (CABG),Surgical,5
+THA_TKA,Hip/knee replacement (THA/TKA),Surgical,6

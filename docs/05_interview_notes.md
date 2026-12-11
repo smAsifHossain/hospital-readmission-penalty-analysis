@@ -70,7 +70,7 @@ regression (`02_drivers_and_scenarios`).
    Good Shepherd's cut nearly doubled to 1.53% while Palos and Elmhurst roughly halved theirs.
 3. **Traits:** each extra CMS overall star goes with a 0.12-point smaller cut; teaching status
    doesn't matter once size and stars are included; the poorest peer group gets *smaller* cuts.
-4. **Scenario:** cutting pneumonia and CABG excess by 10% returns about $172K a year.
+4. **Scenario:** cutting pneumonia and CABG excess by 10% returns about $174K a year.
 
 **Why these choices.**
 
@@ -83,3 +83,20 @@ regression (`02_drivers_and_scenarios`).
 - *Scenario from the real formula.* Shrinking a condition's term in CMS's formula and re-applying
   the 3% cap is more honest than a rule of thumb, and the assumptions (peer medians fixed) are
   written next to the result.
+
+## Phase 4: Power BI prep
+
+**What it does.** `scripts/export_powerbi.py` writes the star schema to `data/processed/` as CSV.
+`powerbi/README.md` walks through loading it, setting types, drawing relationships and checking
+the numbers; `powerbi/measures.dax` has every measure; `powerbi/page_spec.md` lays out 4 pages.
+
+**Why these choices.**
+
+- *CSV export, model built in Power BI.* Power BI Desktop has no DuckDB connector out of the box;
+  CSVs keep it simple and the SQL stays the single source of truth.
+- *A small year table.* One `dim_fiscal_year` slicer filters both fact tables at once.
+- *Benchmarks with `REMOVEFILTERS`.* "Chicago metro average" must ignore the page filter that
+  limits visuals to our hospitals, so the measure removes the hospital filter and applies its own.
+- *What-if in DAX.* A numeric parameter (cut %) and a disconnected condition slicer feed a measure
+  that re-runs CMS's formula per hospital with `SUMX` and re-applies the 3% cap, so the page
+  matches the SQL scenario exactly. A check table in the guide lists the expected values.

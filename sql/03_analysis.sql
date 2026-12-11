@@ -155,7 +155,7 @@ WITH top2 AS (
     ORDER BY sum(f.est_penalty_usd) DESC
     LIMIT 2
 ),
-scenarios AS (SELECT unnest([0.10, 0.25, 0.50]) AS reduction),
+scenarios AS (SELECT unnest([0.0, 0.10, 0.25, 0.50]) AS reduction),  -- 0.0 = baseline
 recalc AS (
     SELECT
         s.reduction,
@@ -168,20 +168,25 @@ recalc AS (
     CROSS JOIN scenarios s
     WHERE d.is_our_system AND f.fiscal_year = 2027
     GROUP BY s.reduction, f.ccn
+),
+totals AS (
+    -- Re-apply the 3% cap per hospital, then convert to dollars with the base operating payments.
+    SELECT r.reduction, sum(fm.est_base_operating_payment_usd * least(0.03, r.new_uncapped)) AS penalty_usd
+    FROM recalc r JOIN fact_medicare_payments fm USING (ccn)
+    GROUP BY r.reduction
 )
+-- Baseline and scenarios use the same formula, so the difference is only the improvement.
+-- (The formula baseline is within 0.1% of the published-rate estimate; rounding of CMS inputs.)
 SELECT
-    (SELECT string_agg(condition_code, ' + ') FROM top2)                AS conditions_targeted,
-    round(100 * r.reduction)                                            AS excess_cut_pct,
-    round(sum(p.est_penalty_usd))                                       AS current_est_penalty_usd,
-    round(sum(fm.est_base_operating_payment_usd * least(0.03, r.new_uncapped)))  AS scenario_est_penalty_usd,
-    round(sum(p.est_penalty_usd) - sum(fm.est_base_operating_payment_usd * least(0.03, r.new_uncapped)))
-                                                                        AS est_recovered_usd_per_year
-FROM recalc r
-JOIN fact_penalty p USING (ccn)
-JOIN fact_medicare_payments fm USING (ccn)
-WHERE p.fiscal_year = 2027
-GROUP BY r.reduction
-ORDER BY r.reduction;
+    (SELECT string_agg(condition_code, ' + ' ORDER BY condition_code DESC) FROM top2) AS conditions_targeted,
+    round(100 * t.reduction)                                             AS excess_cut_pct,
+    round(b.penalty_usd)                                                 AS baseline_est_penalty_usd,
+    round(t.penalty_usd)                                                 AS scenario_est_penalty_usd,
+    round(b.penalty_usd - t.penalty_usd)                                 AS est_recovered_usd_per_year
+FROM totals t
+CROSS JOIN (SELECT penalty_usd FROM totals WHERE reduction = 0) b
+WHERE t.reduction > 0
+ORDER BY t.reduction;
 
 -- @query trend_fy2026_to_fy2027
 -- Year over year for our hospitals: did each condition's gap to peers get better or worse?
@@ -216,3 +221,29 @@ JOIN dim_condition c USING (condition_code)
 WHERE d.is_our_system AND f.fiscal_year = 2026
 GROUP BY c.condition_name, c.sort_order
 ORDER BY c.sort_order;
+
+-- @query recommendation_sizing
+-- Dollars behind each README recommendation, using the same formula re-run as q4.
+WITH targets(rec, ccn_filter, condition_code, cut) AS (
+    VALUES ('1. Pneumonia care transitions, 3 community hospitals: cut excess 25%', 'PN_3', 'PN', 0.25),
+           ('2. Loyola bypass surgery review: halve the excess',                 '140276', 'CABG', 0.50),
+           ('3. Good Shepherd heart failure: back to the peer median',          '140291', 'HF', 1.00)
+),
+scoped AS (
+    SELECT t.rec, f.ccn, f.condition_code, f.penalty_rate_uncapped,
+           CASE WHEN f.condition_code = t.condition_code
+                 AND (f.ccn = t.ccn_filter OR (t.ccn_filter = 'PN_3' AND f.ccn IN ('140062', '140252', '140291')))
+                THEN 1 - t.cut ELSE 1 END AS multiplier
+    FROM targets t
+    JOIN fact_readmission f ON f.fiscal_year = 2027
+    JOIN dim_hospital d ON d.ccn = f.ccn AND d.is_our_system
+),
+per_hospital AS (
+    SELECT rec, ccn, sum(penalty_rate_uncapped) AS uncapped, sum(penalty_rate_uncapped * multiplier) AS new_uncapped
+    FROM scoped GROUP BY rec, ccn
+)
+SELECT rec AS recommendation,
+       round(sum(fm.est_base_operating_payment_usd * (least(0.03, uncapped) - least(0.03, new_uncapped))))
+           AS est_recovered_usd_per_year
+FROM per_hospital JOIN fact_medicare_payments fm USING (ccn)
+GROUP BY rec ORDER BY rec;

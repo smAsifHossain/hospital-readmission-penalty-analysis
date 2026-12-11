@@ -2,21 +2,37 @@
 
 > **Note:** The stakeholder in this project (the VP of Quality and the CFO of a Chicago-area health system) is fictional. The hospitals and all data are real and public, from the Centers for Medicare & Medicaid Services (CMS).
 
-**Status:** Work in progress
+**Status:** Data, SQL model, analysis and Power BI build kit done. Dashboard (built in Power BI
+Desktop) and slide deck to come.
 
 ## Key findings
 
-_To be written after the analysis. Three findings, each with a number, go here._
+All numbers are for the FY 2027 penalty year (cuts apply Oct 2026 – Sep 2027). Dollar figures are
+**estimates** (CMS publishes the cut, not the dollars; see [methodology](docs/04_methodology.md)).
 
-1. _Finding 1_
-2. _Finding 2_
-3. _Finding 3_
+1. **Our 8 hospitals lose an estimated $2.6 million a year**, and all 8 are penalized. Their
+   average cut (0.55% of base Medicare payments) is about double the Chicago-metro average (0.26%).
+   Nationally, 2,334 of 2,912 hospitals (80%) are penalized, about $323 million in total.
+2. **Two conditions drive two-thirds of our penalty:** pneumonia (42%, about $1.1 million) and
+   bypass surgery (24%, about $0.6 million). Three community hospitals (Palos, Good Shepherd,
+   Northwest Community) carry 91% of the pneumonia dollars.
+3. **Better-rated hospitals get smaller cuts.** Across US hospitals, each extra CMS overall star
+   goes with a cut about 0.12 percentage points smaller, after accounting for size, teaching,
+   ownership and patient poverty. Teaching status shows no effect, and the poorest peer group is
+   not penalized more. (Association, not causation.)
 
-_Dashboard screenshot goes here._
+_Dashboard screenshot goes here once built (see [powerbi/](powerbi/README.md))._
 
 ## Recommendations
 
-_Three recommendations, each with an owner, a condition, a target and the estimated dollars at stake._
+| # | Action | Owner | Target | Estimated $ back per year |
+|---|--------|-------|--------|--------------------------:|
+| 1 | Pneumonia care-transitions program at Palos, Good Shepherd and Northwest Community | VP of Quality | Cut pneumonia readmissions above the peer median by 25% | $252K |
+| 2 | Clinical review of bypass-surgery readmissions at Loyola (ERR 1.21 vs peer median 1.01; gap nearly 4× last year) | Chief of Cardiac Surgery, Loyola | Halve the excess | $143K |
+| 3 | Rapid review of heart failure at Good Shepherd (went from better than peers to 13% worse in a year; its cut doubled to 1.53%) | CMO, Good Shepherd | Back to the peer median | $217K |
+
+Each figure re-runs CMS's formula with the improvement (`recommendation_sizing` in
+[`sql/03_analysis.sql`](sql/03_analysis.sql)), holding other hospitals' performance fixed.
 
 ## Business problem
 
@@ -58,9 +74,9 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 
 ## Approach
 
-- **SQL (DuckDB):** star schema with 2 dimensions and 3 fact tables; CTEs, joins with unmatched-row checks, window functions, `GROUP BY ROLLUP`; data tests in `sql/04_tests.sql`.
-- **Python (pandas, statsmodels, matplotlib):** exploratory analysis, segmentation, one simple regression, scenario model.
-- **Power BI:** 4-page dashboard (executive summary, condition drill-down, peer benchmark, what-if scenarios).
+- **SQL (DuckDB):** raw → staging → star schema (2 dimensions, 3 fact tables); `UNPIVOT`, CTEs, joins with unmatched-row checks, window functions (`LAG`, `RANK`), `GROUP BY ROLLUP`; 38 data tests in `sql/04_tests.sql`, including rebuilding CMS's penalty formula for every hospital.
+- **Python (pandas, statsmodels, matplotlib):** exploratory analysis, segmentation, an OLS regression with robust standard errors, scenario model.
+- **Power BI:** 4-page dashboard (executive summary, condition drill-down, peer benchmark, what-if scenarios); build kit with DAX measures and page spec in `powerbi/`.
 
 ## Repository structure
 
@@ -74,11 +90,13 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   ├── 05_interview_notes.md    # what each phase does and why
 │   └── exec_deck.pdf            # 5-7 slides (to come)
 ├── data/
-│   ├── raw/                     # untouched CMS downloads
-│   └── processed/               # cleaned tables for Power BI
+│   ├── raw/                     # untouched CMS downloads + MANIFEST.csv
+│   └── processed/               # star-schema CSVs for Power BI
 ├── scripts/
 │   ├── download_data.py         # fetch raw CMS files + manifest
-│   └── build_database.py        # rebuild DuckDB and run tests
+│   ├── build_database.py        # rebuild DuckDB and run tests
+│   ├── run_analysis.py          # run sql/03 queries -> outputs/*.csv
+│   └── export_powerbi.py        # star schema -> data/processed/*.csv
 ├── sql/
 │   ├── 00_load_raw.sql
 │   ├── 01_staging.sql
@@ -88,7 +106,11 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 ├── notebooks/
 │   ├── 01_eda.ipynb
 │   └── 02_drivers_and_scenarios.ipynb
+├── outputs/                     # query results (CSV) and figures (PNG)
 ├── powerbi/
+│   ├── README.md                # build guide: load, relationships, checks
+│   ├── measures.dax             # all DAX measures
+│   ├── page_spec.md             # 4 report pages
 │   └── screenshots/
 └── requirements.txt
 ```
@@ -100,8 +122,10 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
    already committed in `data/raw/`; this also fetches the 173 MB HCAHPS file, which is not).
 3. Build the database and run the data tests: `python scripts/build_database.py`
    (creates `data/hrrp.duckdb` from `sql/00` to `sql/02`, then runs `sql/04_tests.sql`).
-4. Run the notebooks in `notebooks/` _(to come)_.
-5. Open the Power BI file in `powerbi/` _(to come)_.
+4. Save the analysis results: `python scripts/run_analysis.py` (writes `outputs/*.csv`).
+5. Run the notebooks in `notebooks/` (charts are saved to `outputs/figures/`).
+6. Export the Power BI tables: `python scripts/export_powerbi.py`, then follow
+   [`powerbi/README.md`](powerbi/README.md).
 
 ## Author
 
