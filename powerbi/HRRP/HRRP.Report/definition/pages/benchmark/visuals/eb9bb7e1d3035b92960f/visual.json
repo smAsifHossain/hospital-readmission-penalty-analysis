@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "eb9bb7e1d3035b92960f",
+  "position": {
+    "x": 635,
+    "y": 90,
+    "z": 5000,
+    "width": 195,
+    "height": 100,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Payment Cut % - US"
+                }
+              },
+              "queryRef": "_Measures.Avg Payment Cut % - US",
+              "nativeQueryRef": "Avg Payment Cut % - US"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Average cut: US'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

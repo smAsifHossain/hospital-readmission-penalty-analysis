@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "f498cc4ae4df54ad8995",
+  "position": {
+    "x": 20,
+    "y": 52,
+    "z": 1000,
+    "width": 900,
+    "height": 28,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "What is cutting excess readmissions worth? (FY 2027 formula re-run)",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#6B7B86"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+table 'Scenario Condition'
+	lineageTag: d12905ba-d636-5628-be4d-5462a8a398df
+
+	column condition_name
+		dataType: string
+		lineageTag: bbb1fba1-7449-5a3d-b473-c654bc165e02
+		summarizeBy: none
+		sourceColumn: [condition_name]
+
+	partition 'Scenario Condition' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( dim_condition, "condition_name", dim_condition[condition_name] )
+

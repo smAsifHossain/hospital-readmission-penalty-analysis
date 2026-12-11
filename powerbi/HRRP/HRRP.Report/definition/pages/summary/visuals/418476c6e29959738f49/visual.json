@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "418476c6e29959738f49",
+  "position": {
+    "x": 1020,
+    "y": 90,
+    "z": 6000,
+    "width": 235,
+    "height": 110,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Est Penalty $ Change"
+                }
+              },
+              "queryRef": "_Measures.Est Penalty $ Change",
+              "nativeQueryRef": "Est Penalty $ Change"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Change vs FY 2026'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

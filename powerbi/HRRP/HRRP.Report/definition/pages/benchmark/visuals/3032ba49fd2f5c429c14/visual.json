@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "3032ba49fd2f5c429c14",
+  "position": {
+    "x": 20,
+    "y": 52,
+    "z": 1000,
+    "width": 900,
+    "height": 28,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "How do we compare, and what goes with low penalties?",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#6B7B86"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

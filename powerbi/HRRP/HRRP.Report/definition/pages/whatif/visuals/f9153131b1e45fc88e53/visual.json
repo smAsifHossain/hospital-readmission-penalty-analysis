@@ -1,0 +1,59 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "f9153131b1e45fc88e53",
+  "position": {
+    "x": 794,
+    "y": 90,
+    "z": 6000,
+    "width": 225,
+    "height": 110,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scenario $ Recovered per Year"
+                }
+              },
+              "queryRef": "_Measures.Scenario $ Recovered per Year",
+              "nativeQueryRef": "Scenario $ Recovered per Year"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Recovered per year'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

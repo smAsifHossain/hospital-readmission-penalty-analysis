@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "d59019e6449852be8073",
+  "position": {
+    "x": 320,
+    "y": 625,
+    "z": 9000,
+    "width": 940,
+    "height": 60,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Assumptions: peer medians, payment weights and the neutrality modifier stay at FY 2027 values; the dollar base is 2024 Medicare payments with add-ons removed. Dollar figures are estimates: CMS publishes the cut %, not dollars. Base = 2024 Medicare FFS inpatient payments with teaching, safety-net and outlier add-ons removed.",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#6B7B86"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
