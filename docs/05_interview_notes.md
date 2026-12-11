@@ -100,3 +100,28 @@ the numbers; `powerbi/measures.dax` has every measure; `powerbi/page_spec.md` la
 - *What-if in DAX.* A numeric parameter (cut %) and a disconnected condition slicer feed a measure
   that re-runs CMS's formula per hospital with `SUMX` and re-applies the 3% cap, so the page
   matches the SQL scenario exactly. A check table in the guide lists the expected values.
+
+## Phase 5: telling the story
+
+**What it does.** A 7-slide executive deck (`docs/exec_deck.pptx` and `.pdf`) built by a script
+straight from the query results, so the slides can't drift from the data. Preview images of the
+4 dashboard pages (`docs/dashboard_preview/`). `scripts/run_all.py` rebuilds every output in about
+20 seconds.
+
+**How the deck is structured.** Answer first, then evidence, then the ask: $2.6M a year and twice
+the Chicago-area rate (slide 2); which conditions (3) and hospitals (4) drive it; what goes with
+low penalties (5); three fixes with owners and dollars, about $611K a year in total (6); method
+and limits (7).
+
+**Likely interview questions.**
+
+- *"How do you know your numbers are right?"* I rebuilt CMS's own formula and matched the
+  published factor for every hospital, and 38 automated tests run on every build.
+- *"Why is the dollar figure an estimate?"* CMS publishes the cut, not the dollars. I used each
+  hospital's 2024 Medicare payments and removed the add-ons the cut doesn't touch, and I show an
+  upper bound too.
+- *"What would you do with more time or data?"* Use patient-level claims to find *why* patients
+  come back (discharge timing, follow-up visits), and model how peer medians shift each year.
+- *"What surprised you?"* The program is built so that about half of hospitals are flagged on
+  every condition, because the bar is the peer median. Improving isn't enough; you have to
+  improve faster than your peers.

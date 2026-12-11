@@ -1,0 +1,5 @@
+benchmark,hospitals,avg_cut_pct
+Our system,8,0.546
+Chicago metro,62,0.258
+Illinois,112,0.344
+US,2912,0.354

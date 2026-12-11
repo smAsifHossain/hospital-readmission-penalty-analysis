@@ -2,8 +2,9 @@
 
 > **Note:** The stakeholder in this project (the VP of Quality and the CFO of a Chicago-area health system) is fictional. The hospitals and all data are real and public, from the Centers for Medicare & Medicaid Services (CMS).
 
-**Status:** Data, SQL model, analysis and Power BI build kit done. Dashboard (built in Power BI
-Desktop) and slide deck to come.
+**Status:** Complete: data pipeline, 38 data tests, SQL model, analysis notebooks, executive
+deck ([PDF](docs/exec_deck.pdf) · [PowerPoint](docs/exec_deck.pptx)) and Power BI build kit.
+Every output rebuilds from the raw CMS files with one command in about 20 seconds.
 
 ## Key findings
 
@@ -21,7 +22,14 @@ All numbers are for the FY 2027 penalty year (cuts apply Oct 2026 – Sep 2027).
    ownership and patient poverty. Teaching status shows no effect, and the poorest peer group is
    not penalized more. (Association, not causation.)
 
-_Dashboard screenshot goes here once built (see [powerbi/](powerbi/README.md))._
+![Dashboard page 1: executive summary](docs/dashboard_preview/page_1.png)
+
+_Preview of dashboard page 1, rendered from the project database. All 4 pages:
+[summary](docs/dashboard_preview/page_1.png) ·
+[condition drill-down](docs/dashboard_preview/page_2.png) ·
+[peer benchmark](docs/dashboard_preview/page_3.png) ·
+[what-if](docs/dashboard_preview/page_4.png). The interactive version is built in Power BI
+Desktop from [`powerbi/`](powerbi/README.md)._
 
 ## Recommendations
 
@@ -88,7 +96,8 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   ├── 03_cleaning_log.md       # each decision + rows affected
 │   ├── 04_methodology.md        # penalty formula, dollar estimate, assumptions
 │   ├── 05_interview_notes.md    # what each phase does and why
-│   └── exec_deck.pdf            # 5-7 slides (to come)
+│   ├── exec_deck.pdf / .pptx    # 7-slide executive deck
+│   └── dashboard_preview/       # PNG preview of the 4 dashboard pages
 ├── data/
 │   ├── raw/                     # untouched CMS downloads + MANIFEST.csv
 │   └── processed/               # star-schema CSVs for Power BI
@@ -96,7 +105,10 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   ├── download_data.py         # fetch raw CMS files + manifest
 │   ├── build_database.py        # rebuild DuckDB and run tests
 │   ├── run_analysis.py          # run sql/03 queries -> outputs/*.csv
-│   └── export_powerbi.py        # star schema -> data/processed/*.csv
+│   ├── export_powerbi.py        # star schema -> data/processed/*.csv
+│   ├── make_dashboard_preview.py# dashboard preview images
+│   ├── make_exec_deck.js        # executive deck from outputs/*.csv (Node)
+│   └── run_all.py               # rebuild everything in one command
 ├── sql/
 │   ├── 00_load_raw.sql
 │   ├── 01_staging.sql
@@ -118,14 +130,13 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 ## How to reproduce
 
 1. Clone this repo and install Python packages: `pip install -r requirements.txt`
-2. Optional: re-download the raw files with `python scripts/download_data.py` (the small ones are
-   already committed in `data/raw/`; this also fetches the 173 MB HCAHPS file, which is not).
-3. Build the database and run the data tests: `python scripts/build_database.py`
-   (creates `data/hrrp.duckdb` from `sql/00` to `sql/02`, then runs `sql/04_tests.sql`).
-4. Save the analysis results: `python scripts/run_analysis.py` (writes `outputs/*.csv`).
-5. Run the notebooks in `notebooks/` (charts are saved to `outputs/figures/`).
-6. Export the Power BI tables: `python scripts/export_powerbi.py`, then follow
-   [`powerbi/README.md`](powerbi/README.md).
+2. Rebuild everything: `python scripts/run_all.py`
+   (database + 38 data tests, analysis CSVs, Power BI exports, dashboard previews, notebooks).
+   Add `--download` to re-fetch the raw files from CMS first; the small ones are already in
+   `data/raw/`, the 173 MB HCAHPS file is not.
+3. Optional, the slide deck: `npm install pptxgenjs jszip && node scripts/make_exec_deck.js`
+4. Build the dashboard in Power BI Desktop with [`powerbi/README.md`](powerbi/README.md); it
+   lists the values each page should show so you can check the DAX.
 
 ## Author
 

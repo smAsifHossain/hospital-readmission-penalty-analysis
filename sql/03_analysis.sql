@@ -247,3 +247,17 @@ SELECT rec AS recommendation,
            AS est_recovered_usd_per_year
 FROM per_hospital JOIN fact_medicare_payments fm USING (ccn)
 GROUP BY rec ORDER BY rec;
+
+-- @query benchmark_avg_cut
+-- Average FY 2027 cut: our system vs Chicago metro vs Illinois vs US.
+SELECT 'Our system' AS benchmark, count(*) AS hospitals, round(100 * avg(p.payment_reduction_rate), 3) AS avg_cut_pct
+FROM fact_penalty p JOIN dim_hospital d USING (ccn) WHERE p.fiscal_year = 2027 AND d.is_our_system
+UNION ALL
+SELECT 'Chicago metro', count(*), round(100 * avg(p.payment_reduction_rate), 3)
+FROM fact_penalty p JOIN dim_hospital d USING (ccn) WHERE p.fiscal_year = 2027 AND d.is_chicago_metro
+UNION ALL
+SELECT 'Illinois', count(*), round(100 * avg(p.payment_reduction_rate), 3)
+FROM fact_penalty p JOIN dim_hospital d USING (ccn) WHERE p.fiscal_year = 2027 AND d.is_illinois
+UNION ALL
+SELECT 'US', count(*), round(100 * avg(p.payment_reduction_rate), 3)
+FROM fact_penalty p WHERE p.fiscal_year = 2027;
