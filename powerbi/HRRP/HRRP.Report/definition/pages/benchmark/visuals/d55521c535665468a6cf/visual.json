@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_hospital.hospital_name",
-              "nativeQueryRef": "hospital_name"
+              "nativeQueryRef": "hospital_name",
+              "displayName": "Hospital"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "dim_hospital.county",
-              "nativeQueryRef": "county"
+              "nativeQueryRef": "county",
+              "displayName": "County"
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "dim_hospital.beds",
-              "nativeQueryRef": "beds"
+              "nativeQueryRef": "beds",
+              "displayName": "Beds"
             },
             {
               "field": {
@@ -69,7 +72,8 @@
                 }
               },
               "queryRef": "dim_hospital.teaching_status",
-              "nativeQueryRef": "teaching_status"
+              "nativeQueryRef": "teaching_status",
+              "displayName": "Teaching status"
             },
             {
               "field": {
@@ -150,6 +154,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Chicago-metro hospitals ranked by FY 2027 cut'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

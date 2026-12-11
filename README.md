@@ -23,14 +23,15 @@ All numbers are for the FY 2027 penalty year (cuts apply Oct 2026 – Sep 2027).
    ownership and patient poverty. Teaching status shows no effect, and the poorest peer group is
    not penalized more. (Association, not causation.)
 
-![Dashboard page 1: executive summary](docs/dashboard_preview/page_1.png)
+![Power BI dashboard, page 1: executive summary](powerbi/screenshots/page_1_executive_summary.png)
 
-_Preview of dashboard page 1, rendered from the project database. All 4 pages:
-[summary](docs/dashboard_preview/page_1.png) ·
-[condition drill-down](docs/dashboard_preview/page_2.png) ·
-[peer benchmark](docs/dashboard_preview/page_3.png) ·
-[what-if](docs/dashboard_preview/page_4.png). The interactive version opens in Power BI
-Desktop from [`powerbi/HRRP/HRRP.pbip`](powerbi/README.md)._
+_Power BI dashboard, page 1. All 4 pages:
+[summary](powerbi/screenshots/page_1_executive_summary.png) ·
+[condition drill-down](powerbi/screenshots/page_2_condition_drilldown.png) ·
+[peer benchmark](powerbi/screenshots/page_3_peer_benchmark.png) ·
+[what-if](powerbi/screenshots/page_4_whatif.png).
+Open [`powerbi/HRRP_dashboard.pbix`](powerbi/HRRP_dashboard.pbix) in Power BI Desktop to use it
+(data included), or [`powerbi/HRRP/HRRP.pbip`](powerbi/README.md) for the text-based project._
 
 ## Recommendations
 
@@ -126,7 +127,8 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
 │   ├── README.md                # open the project, or build by hand; checks
 │   ├── measures.dax             # all DAX measures
 │   ├── page_spec.md             # 4 report pages
-│   └── screenshots/
+│   ├── HRRP_dashboard.pbix      # the dashboard, ready to open (data included)
+│   └── screenshots/             # the 4 pages, exported from Power BI Desktop
 └── requirements.txt
 ```
 
@@ -138,7 +140,7 @@ Hospitals are joined on the 6-digit CMS Certification Number (CCN), stored as te
    Add `--download` to re-fetch the raw files from CMS first; the small ones are already in
    `data/raw/`, the 173 MB HCAHPS file is not.
 3. Optional, the slide deck: `npm install pptxgenjs jszip && node scripts/make_exec_deck.js`
-4. Open `powerbi/HRRP/HRRP.pbip` in Power BI Desktop and click Refresh (steps and a table of
+4. Open `powerbi/HRRP_dashboard.pbix` in Power BI Desktop, or open `powerbi/HRRP/HRRP.pbip` and click Refresh (steps and a table of
    the values each page should show are in [`powerbi/README.md`](powerbi/README.md)).
 
 ## Author

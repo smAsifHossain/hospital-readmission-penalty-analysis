@@ -148,13 +148,17 @@ AVERAGE ( dim_hospital[overall_star_rating] )
 // Rank of each hospital's cut within the Chicago metro (1 = largest cut). Use in a table
 // visual with dim_hospital[hospital_name]. Format: Whole number
 Chicago Rank by Cut =
+// Rank among the 62 Chicago-metro hospitals (1 = largest cut). ALLEXCEPT keeps only the ccn
+// being ranked, so the visual's own row filter (hospital name, county...) doesn't blank the others.
+VAR CurrentCut = [Avg Payment Cut %]
+RETURN
 IF (
     HASONEVALUE ( dim_hospital[ccn] ) && SELECTEDVALUE ( dim_hospital[is_chicago_metro] ) = TRUE (),
     RANKX (
         CALCULATETABLE ( VALUES ( dim_hospital[ccn] ), REMOVEFILTERS ( dim_hospital ),
                          dim_hospital[is_chicago_metro] = TRUE () ),
-        [Avg Payment Cut %],
-        ,
+        CALCULATE ( [Avg Payment Cut %], ALLEXCEPT ( dim_hospital, dim_hospital[ccn] ) ),
+        CurrentCut,
         DESC,
         SKIP
     )

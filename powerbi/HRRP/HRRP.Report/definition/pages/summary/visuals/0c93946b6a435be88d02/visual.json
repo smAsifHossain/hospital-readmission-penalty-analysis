@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_condition.condition_name",
-              "nativeQueryRef": "condition_name"
+              "nativeQueryRef": "condition_name",
+              "displayName": "Condition"
             }
           ]
         },
@@ -99,6 +100,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Pneumonia and bypass surgery are two-thirds of our penalty'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

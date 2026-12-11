@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_hospital.hospital_name",
-              "nativeQueryRef": "hospital_name"
+              "nativeQueryRef": "hospital_name",
+              "displayName": "Hospital"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "dim_condition.condition_name",
-              "nativeQueryRef": "condition_name"
+              "nativeQueryRef": "condition_name",
+              "displayName": "Condition"
             },
             {
               "field": {
@@ -122,6 +124,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Flagged conditions and their dollars'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }

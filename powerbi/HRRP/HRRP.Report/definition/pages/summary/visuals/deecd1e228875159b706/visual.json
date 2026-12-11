@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_hospital.hospital_name",
-              "nativeQueryRef": "hospital_name"
+              "nativeQueryRef": "hospital_name",
+              "displayName": "Hospital"
             }
           ]
         },
@@ -99,6 +100,24 @@
               "expr": {
                 "Literal": {
                   "Value": "'Estimated penalty by hospital'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#33475B'"
+                    }
+                  }
                 }
               }
             }
