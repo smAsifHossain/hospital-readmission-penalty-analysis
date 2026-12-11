@@ -1,0 +1,2 @@
+-- 00_load_raw.sql
+-- Load the raw CMS files from data/raw/ into DuckDB.

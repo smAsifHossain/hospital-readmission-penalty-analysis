@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# DuckDB database files (rebuilt from the SQL scripts)
+*.duckdb
+*.duckdb.wal
+
+# Large raw data: uncomment if the CMS files are too big to commit
+# data/raw/*
+# !data/raw/.gitkeep
+
+# Power BI temp files
+*.pbix.bak
+~$*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env

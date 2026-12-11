@@ -1,0 +1,2 @@
+-- 02_model.sql
+-- Star schema: dim_hospital, dim_condition, fact_readmission, fact_penalty, fact_medicare_payments.

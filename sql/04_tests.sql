@@ -1,0 +1,2 @@
+-- 04_tests.sql
+-- Data tests: uniqueness, referential integrity, value ranges, row-count reconciliation.
